@@ -1,0 +1,1820 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Stipendio, Tragitto e Bilancio in Tasca</title>
+    <!-- Tailwind CSS via CDN (HTTPS) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 8px;
+        border-radius: 9999px;
+        background: #e2e8f0;
+        outline: none;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #4f46e5;
+        border: 3px solid #ffffff;
+        box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+        cursor: pointer;
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #4f46e5;
+        border: 3px solid #ffffff;
+        box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+        cursor: pointer;
+      }
+      .accordion-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-out;
+      }
+      .accordion-content.open {
+        max-height: 900px;
+        transition: max-height 0.4s ease-in;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-100 text-slate-800 antialiased min-h-screen flex justify-center"
+  >
+    <main
+      class="w-full max-w-md bg-white min-h-screen shadow-xl flex flex-col relative pb-20"
+    >
+      <!-- HEADER STICKY -->
+      <header
+        class="sticky top-0 z-20 bg-indigo-600 text-white px-5 pt-4 pb-4 rounded-b-3xl shadow-lg"
+      >
+        <div class="flex justify-between items-center mb-2">
+          <span
+            id="header-kicker"
+            class="text-[11px] font-semibold uppercase tracking-wider text-indigo-200"
+          >
+            Stipendio Netto Stimato
+          </span>
+          <div class="flex items-center gap-2">
+            <span
+              id="badge-aliquota"
+              class="text-[11px] bg-indigo-500/70 px-2.5 py-0.5 rounded-full font-medium"
+            >
+              Pressione: 0%
+            </span>
+            <button
+              type="button"
+              id="btn-reset"
+              title="Ripristina valori predefiniti"
+              class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-full font-medium transition-colors"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-baseline justify-between">
+          <div>
+            <p
+              class="text-4xl font-extrabold tracking-tight"
+              id="out-hero-main"
+            >
+              € 0
+            </p>
+            <p class="text-xs text-indigo-200 mt-0.5" id="out-hero-sub">
+              al mese (13 mensilità)
+            </p>
+          </div>
+          <div class="text-right">
+            <p class="text-lg font-bold text-indigo-50" id="out-hero-side">
+              € 0
+            </p>
+            <p class="text-[11px] text-indigo-200" id="out-hero-side-label">
+              netto annuo
+            </p>
+          </div>
+        </div>
+
+        <!-- Barra visiva -->
+        <div
+          class="mt-3 w-full bg-indigo-900/40 rounded-full h-2 overflow-hidden flex"
+        >
+          <div
+            id="bar-left"
+            class="bg-emerald-400 h-full transition-all duration-300"
+            style="width: 70%"
+          ></div>
+          <div
+            id="bar-right"
+            class="bg-rose-400 h-full transition-all duration-300"
+            style="width: 30%"
+          ></div>
+        </div>
+      </header>
+
+      <!-- TOP NAV (3 schede sotto l'header viola) -->
+      <nav
+        class="sticky top-[148px] z-10 bg-white/95 backdrop-blur border-b border-slate-200 grid grid-cols-3"
+      >
+        <button
+          type="button"
+          data-tab="stipendio"
+          class="btn-tab py-3 flex flex-col items-center gap-0.5 text-xs font-bold text-indigo-600 border-b-2 border-indigo-600"
+        >
+          <span>Stipendio</span>
+        </button>
+        <button
+          type="button"
+          data-tab="tragitto"
+          class="btn-tab py-3 flex flex-col items-center gap-0.5 text-xs font-semibold text-slate-500"
+        >
+          <span>Tragitto</span>
+        </button>
+        <button
+          type="button"
+          data-tab="tasca"
+          class="btn-tab py-3 flex flex-col items-center gap-0.5 text-xs font-semibold text-slate-500"
+        >
+          <span>In tasca</span>
+        </button>
+      </nav>
+
+      <!-- PARAMETRI COMUNI (condivisi tra le 3 schede) -->
+      <section class="px-5 pt-4">
+        <div
+          class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 grid grid-cols-2 gap-3"
+        >
+          <div>
+            <label
+              for="input-giorni-sett"
+              class="block text-[11px] font-semibold text-slate-600 mb-1"
+            >
+              Giorni lavoro / sett.
+            </label>
+            <div
+              class="flex items-center justify-between bg-white border border-slate-300 rounded-xl px-2 py-1"
+            >
+              <button
+                type="button"
+                id="giorni-sett-minus"
+                class="w-7 h-7 rounded-lg font-bold text-slate-700 hover:bg-slate-100"
+              >
+                -
+              </button>
+              <span id="label-giorni-sett" class="font-bold text-sm">5</span>
+              <button
+                type="button"
+                id="giorni-sett-plus"
+                class="w-7 h-7 rounded-lg font-bold text-slate-700 hover:bg-slate-100"
+              >
+                +
+              </button>
+            </div>
+          </div>
+          <div>
+            <label
+              for="input-giorni-ufficio"
+              class="block text-[11px] font-semibold text-slate-600 mb-1"
+            >
+              Giorni in ufficio / sett.
+            </label>
+            <div
+              class="flex items-center justify-between bg-white border border-slate-300 rounded-xl px-2 py-1"
+            >
+              <button
+                type="button"
+                id="giorni-ufficio-minus"
+                class="w-7 h-7 rounded-lg font-bold text-slate-700 hover:bg-slate-100"
+              >
+                -
+              </button>
+              <span id="label-giorni-ufficio" class="font-bold text-sm">3</span>
+              <button
+                type="button"
+                id="giorni-ufficio-plus"
+                class="w-7 h-7 rounded-lg font-bold text-slate-700 hover:bg-slate-100"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+         SCHEDA 1: STIPENDIO
+         ==================================================================== -->
+      <section id="tab-stipendio" class="tab-panel px-5 pt-5 space-y-5 flex-1">
+        <!-- Selettore modalità -->
+        <div>
+          <div
+            class="bg-slate-100 p-1 rounded-xl grid grid-cols-3 gap-1 mb-4"
+            id="mode-switch"
+          >
+            <button
+              type="button"
+              data-mode="mensile"
+              class="btn-mode py-2 rounded-lg text-xs font-bold transition-all"
+            >
+              Mensile
+            </button>
+            <button
+              type="button"
+              data-mode="ral"
+              class="btn-mode py-2 rounded-lg text-xs font-bold transition-all"
+            >
+              RAL
+            </button>
+            <button
+              type="button"
+              data-mode="orario"
+              class="btn-mode py-2 rounded-lg text-xs font-bold transition-all"
+            >
+              Orario
+            </button>
+          </div>
+
+          <!-- Input principale -->
+          <div class="flex justify-between items-center mb-2">
+            <div>
+              <label
+                for="input-importo"
+                id="label-importo"
+                class="block text-sm font-semibold text-slate-700"
+              >
+                Lordo Mensile
+              </label>
+              <span
+                id="sub-importo"
+                class="text-[11px] font-medium text-indigo-600"
+              >
+                Equivale a € 0 RAL
+              </span>
+            </div>
+            <div class="relative w-36">
+              <span
+                class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold"
+                >€</span
+              >
+              <input
+                type="number"
+                id="input-importo"
+                inputmode="decimal"
+                min="0"
+                class="w-full pl-7 pr-3 py-2 text-right font-bold text-lg bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
+              />
+            </div>
+          </div>
+
+          <input type="range" id="slider-importo" class="w-full" />
+          <div
+            class="flex justify-between text-[11px] text-slate-400 mt-1"
+            id="slider-ticks"
+          ></div>
+
+          <!-- Campi extra solo per modalità Orario -->
+          <div
+            id="orario-extra"
+            class="hidden mt-4 p-3.5 bg-indigo-50/60 border border-indigo-100 rounded-2xl grid grid-cols-2 gap-3"
+          >
+            <div>
+              <label
+                for="input-ore-giorno"
+                class="block text-[11px] font-semibold text-indigo-900 mb-1"
+              >
+                Ore / giorno
+              </label>
+              <input
+                type="number"
+                id="input-ore-giorno"
+                inputmode="decimal"
+                min="1"
+                max="16"
+                step="0.5"
+                class="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-sm font-bold text-slate-800 outline-none"
+              />
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold text-indigo-900 mb-1">
+                Settimane / anno
+              </p>
+              <div
+                class="px-3 py-2 bg-white/80 border border-indigo-100 rounded-xl text-sm font-bold text-indigo-700"
+              >
+                <span id="label-settimane-anno">52</span> (stima)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mensilità -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2"
+            >Mensilità</label
+          >
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              data-val="12"
+              class="btn-mensilita py-2.5 rounded-xl text-sm font-bold border transition-all"
+            >
+              12
+            </button>
+            <button
+              type="button"
+              data-val="13"
+              class="btn-mensilita py-2.5 rounded-xl text-sm font-bold border transition-all"
+            >
+              13
+            </button>
+            <button
+              type="button"
+              data-val="14"
+              class="btn-mensilita py-2.5 rounded-xl text-sm font-bold border transition-all"
+            >
+              14
+            </button>
+          </div>
+        </div>
+
+        <!-- Contratto -->
+        <div>
+          <label
+            for="select-contratto"
+            class="block text-sm font-semibold text-slate-700 mb-2"
+            >Tipologia Contratto</label
+          >
+          <select
+            id="select-contratto"
+            class="w-full py-3 px-4 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none"
+          >
+            <option value="indeterminato">
+              Tempo Indeterminato (INPS 9,19%)
+            </option>
+            <option value="determinato">Tempo Determinato (INPS 9,19%)</option>
+            <option value="apprendistato">Apprendistato (INPS 5,84%)</option>
+          </select>
+        </div>
+
+        <!-- Accordion Avanzate -->
+        <div
+          class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/60"
+        >
+          <button
+            type="button"
+            id="btn-accordion"
+            class="w-full px-4 py-3.5 flex justify-between items-center text-left font-semibold text-sm text-slate-700 hover:bg-slate-100 transition-colors"
+          >
+            <span>Opzioni Avanzate (Addizionali, Carichi, Benefit)</span>
+            <svg
+              id="accordion-icon"
+              class="w-5 h-5 text-slate-500 transition-transform duration-300"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+
+          <div id="accordion-panel" class="accordion-content">
+            <div
+              class="px-4 pb-5 pt-2 space-y-5 border-t border-slate-200 bg-white"
+            >
+              <div>
+                <div class="flex justify-between text-sm mb-1.5">
+                  <label
+                    for="slider-addizionali"
+                    class="font-medium text-slate-700"
+                    >Addizionali Reg. + Com.</label
+                  >
+                  <span class="font-bold text-indigo-600" id="label-addizionali"
+                    >2.1%</span
+                  >
+                </div>
+                <input
+                  type="range"
+                  id="slider-addizionali"
+                  min="0"
+                  max="4.2"
+                  step="0.1"
+                  class="w-full"
+                />
+              </div>
+
+              <div>
+                <label
+                  for="input-buoni"
+                  class="block text-sm font-medium text-slate-700 mb-1"
+                  >Buoni Pasto mensili (esentasse)</label
+                >
+                <div class="relative">
+                  <span
+                    class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-medium"
+                    >€</span
+                  >
+                  <input
+                    type="number"
+                    id="input-buoni"
+                    inputmode="decimal"
+                    min="0"
+                    step="10"
+                    placeholder="0"
+                    class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none"
+                  />
+                </div>
+              </div>
+
+              <label
+                class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer"
+              >
+                <div>
+                  <p class="text-sm font-medium text-slate-700">
+                    Coniuge a carico
+                  </p>
+                  <p class="text-[11px] text-slate-400">
+                    Reddito annuo coniuge ≤ € 2.840,51
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  id="check-coniuge"
+                  class="w-5 h-5 accent-indigo-600 rounded"
+                />
+              </label>
+
+              <div
+                class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200"
+              >
+                <div>
+                  <p class="text-sm font-medium text-slate-700">
+                    Figli a carico (&ge; 21 anni)
+                  </p>
+                  <p class="text-[11px] text-slate-400">
+                    Under 21: Assegno Unico
+                  </p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button
+                    type="button"
+                    id="figli-minus"
+                    class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold"
+                  >
+                    -
+                  </button>
+                  <span
+                    id="label-figli"
+                    class="font-bold text-sm w-4 text-center"
+                    >0</span
+                  >
+                  <button
+                    type="button"
+                    id="figli-plus"
+                    class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <label
+                class="flex items-center justify-between p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 cursor-pointer"
+              >
+                <div>
+                  <p class="text-sm font-semibold text-indigo-900">
+                    Regime Impatriati
+                  </p>
+                  <p class="text-[11px] text-indigo-600">
+                    Abbattimento imponibile IRPEF del 50%
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  id="check-impatriati"
+                  class="w-5 h-5 accent-indigo-600 rounded"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dettaglio Annuale -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <h2
+            class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3"
+          >
+            Dettaglio Annuale
+          </h2>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-600">RAL</span
+              ><span class="font-semibold" id="det-ral">€ 0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">INPS</span
+              ><span class="font-semibold text-rose-600" id="det-inps"
+                >- € 0</span
+              >
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Imponibile</span
+              ><span class="font-medium text-slate-500" id="det-imponibile"
+                >€ 0</span
+              >
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">IRPEF Netta</span
+              ><span class="font-semibold text-rose-600" id="det-irpef"
+                >- € 0</span
+              >
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Addizionali</span
+              ><span class="font-semibold text-rose-600" id="det-addizionali"
+                >- € 0</span
+              >
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Buoni pasto</span
+              ><span class="font-semibold text-emerald-600" id="det-benefit"
+                >+ € 0</span
+              >
+            </div>
+            <hr class="border-slate-200 my-1" />
+            <div class="flex justify-between text-base">
+              <span class="font-bold">Netto Annuale</span
+              ><span class="font-extrabold text-indigo-700" id="det-netto"
+                >€ 0</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+         SCHEDA 2: TRAGITTO
+         ==================================================================== -->
+      <section
+        id="tab-tragitto"
+        class="tab-panel hidden px-5 pt-5 space-y-5 flex-1"
+      >
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2"
+            >Modalità di trasporto</label
+          >
+          <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
+            <button
+              type="button"
+              data-trasporto="auto"
+              class="btn-trasporto py-2.5 rounded-lg text-xs font-bold transition-all"
+            >
+              Auto propria
+            </button>
+            <button
+              type="button"
+              data-trasporto="mezzi"
+              class="btn-trasporto py-2.5 rounded-lg text-xs font-bold transition-all"
+            >
+              Mezzi pubblici
+            </button>
+          </div>
+        </div>
+
+        <!-- AUTO PROPRIA -->
+        <div id="panel-auto" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                for="select-auto-tipo"
+                class="block text-xs font-semibold text-slate-700 mb-1.5"
+                >Tipologia auto</label
+              >
+              <select
+                id="select-auto-tipo"
+                class="w-full py-2.5 px-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none"
+              >
+                <option value="utilitaria">Utilitaria</option>
+                <option value="berlina">Berlina</option>
+                <option value="sportiva">Sportiva</option>
+              </select>
+            </div>
+            <div>
+              <label
+                for="select-carburante"
+                class="block text-xs font-semibold text-slate-700 mb-1.5"
+                >Carburante</label
+              >
+              <select
+                id="select-carburante"
+                class="w-full py-2.5 px-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none"
+              >
+                <option value="benzina">Benzina</option>
+                <option value="gasolio">Gasolio</option>
+                <option value="ibrido">Ibrido</option>
+                <option value="ev">EV (Elettrico)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label
+              for="input-km-andata"
+              class="block text-sm font-semibold text-slate-700 mb-1.5"
+              >Distanza sola andata (km)</label
+            >
+            <input
+              type="number"
+              id="input-km-andata"
+              inputmode="decimal"
+              min="0"
+              step="1"
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold outline-none"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                for="input-prezzo-litro"
+                class="block text-xs font-semibold text-slate-700 mb-1.5"
+                >Costo carburante (€ / L)</label
+              >
+              <input
+                type="number"
+                id="input-prezzo-litro"
+                inputmode="decimal"
+                min="0"
+                step="0.01"
+                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold outline-none"
+              />
+            </div>
+            <div>
+              <label
+                for="input-prezzo-kwh"
+                class="block text-xs font-semibold text-slate-700 mb-1.5"
+                >Costo elettrico (€ / kWh)</label
+              >
+              <input
+                type="number"
+                id="input-prezzo-kwh"
+                inputmode="decimal"
+                min="0"
+                step="0.01"
+                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label
+                for="select-efficienza"
+                id="label-efficienza"
+                class="text-xs font-semibold text-slate-700"
+              >
+                Consumo (km / L)
+              </label>
+              <button
+                type="button"
+                id="btn-efficienza-default"
+                class="text-[11px] font-semibold text-indigo-600 hover:underline"
+              >
+                Usa default
+              </button>
+            </div>
+            <select
+              id="select-efficienza"
+              class="w-full py-2.5 px-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold outline-none"
+            ></select>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Valore predefinito automatico in base ad auto e alimentazione
+              (modificabile).
+            </p>
+          </div>
+        </div>
+
+        <!-- MEZZI PUBBLICI -->
+        <div id="panel-mezzi" class="hidden space-y-4">
+          <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
+            <button
+              type="button"
+              data-mezzi="biglietto"
+              class="btn-mezzi py-2 rounded-lg text-xs font-bold transition-all"
+            >
+              Costo biglietto
+            </button>
+            <button
+              type="button"
+              data-mezzi="abbonamento"
+              class="btn-mezzi py-2 rounded-lg text-xs font-bold transition-all"
+            >
+              Abbonamento mensile
+            </button>
+          </div>
+
+          <div id="box-biglietto">
+            <label
+              for="input-biglietto"
+              class="block text-sm font-semibold text-slate-700 mb-1.5"
+            >
+              Costo biglietto singolo (€)
+            </label>
+            <input
+              type="number"
+              id="input-biglietto"
+              inputmode="decimal"
+              min="0"
+              step="0.1"
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold outline-none"
+            />
+            <p class="text-[11px] text-slate-400 mt-1">
+              Calcolato come A/R (× 2) × giorni in ufficio × 4 settimane.
+            </p>
+          </div>
+
+          <div id="box-abbonamento" class="hidden">
+            <label
+              for="input-abbonamento"
+              class="block text-sm font-semibold text-slate-700 mb-1.5"
+            >
+              Abbonamento mensile (€)
+            </label>
+            <input
+              type="number"
+              id="input-abbonamento"
+              inputmode="decimal"
+              min="0"
+              step="5"
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Riepilogo Tragitto -->
+        <div
+          class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm"
+        >
+          <h2
+            class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2"
+          >
+            Stima Mensile (4 settimane)
+          </h2>
+          <div class="flex justify-between">
+            <span class="text-slate-600">Giorni in ufficio / mese</span
+            ><span class="font-semibold" id="tr-giorni-mese">0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600">Km totali / mese</span
+            ><span class="font-semibold" id="tr-km-mese">0 km</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600">Unità usata</span
+            ><span class="font-semibold" id="tr-unita">-</span>
+          </div>
+          <hr class="border-slate-200 my-1" />
+          <div class="flex justify-between text-base">
+            <span class="font-bold">Costo Trasporto</span
+            ><span class="font-extrabold text-rose-600" id="tr-costo">€ 0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+         SCHEDA 3: IN TASCA
+         ==================================================================== -->
+      <section
+        id="tab-tasca"
+        class="tab-panel hidden px-5 pt-5 space-y-5 flex-1"
+      >
+        <div
+          class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 flex justify-between items-center"
+        >
+          <div>
+            <p class="text-xs font-semibold text-indigo-700">
+              Stipendio netto stimato
+            </p>
+            <p class="text-[11px] text-indigo-500">
+              Dalla scheda Stipendio (buoni pasto esclusi dal cash)
+            </p>
+          </div>
+          <p
+            class="text-xl font-extrabold text-indigo-900"
+            id="tasca-netto-ref"
+          >
+            € 0
+          </p>
+        </div>
+
+        <div>
+          <label
+            for="input-costo-pranzo"
+            class="block text-sm font-semibold text-slate-700 mb-1.5"
+          >
+            Costo singolo pranzo (€)
+          </label>
+          <input
+            type="number"
+            id="input-costo-pranzo"
+            inputmode="decimal"
+            min="0"
+            step="0.5"
+            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold outline-none"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">
+            Moltiplicato per giorni in ufficio × 4 settimane.
+          </p>
+        </div>
+
+        <label
+          class="flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-200 cursor-pointer"
+        >
+          <div>
+            <p class="text-sm font-semibold text-slate-700">
+              Scala buoni pasto dal pranzo
+            </p>
+            <p class="text-[11px] text-slate-400">
+              Riduce la spesa cibo dei buoni pasto mensili
+            </p>
+          </div>
+          <input
+            type="checkbox"
+            id="check-scala-buoni"
+            class="w-5 h-5 accent-indigo-600 rounded"
+          />
+        </label>
+
+        <div
+          class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-sm"
+        >
+          <h2
+            class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2"
+          >
+            Bilancio di Massima
+          </h2>
+          <div class="flex justify-between">
+            <span class="text-slate-600">Netto mensile</span
+            ><span class="font-semibold text-slate-900" id="tb-netto">€ 0</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600">Trasporto mensile</span
+            ><span class="font-semibold text-rose-600" id="tb-trasporto"
+              >- € 0</span
+            >
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600">Pranzi stimati (4 sett.)</span
+            ><span class="font-semibold text-rose-600" id="tb-pranzo"
+              >- € 0</span
+            >
+          </div>
+          <hr class="border-slate-200 my-1" />
+          <div class="flex justify-between text-base">
+            <span class="font-bold text-slate-800">Ti resta in tasca</span>
+            <span class="font-extrabold" id="tb-resto">€ 0</span>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-center text-slate-400 px-2 leading-relaxed">
+          Stima indicativa su 4 settimane/mese per orientarsi rapidamente. Non
+          include affitto, bollette o consulenza fiscale.
+        </p>
+      </section>
+
+      <!-- FOOTER -->
+      <footer
+        class="mt-8 px-5 pt-4 pb-6 border-t border-slate-200 text-center text-xs text-slate-400 space-y-1"
+      >
+        <p>
+          Made with passion by
+          <span class="font-semibold text-slate-600">Malkit</span>
+        </p>
+        <p>&copy; <span id="footer-year"></span> · Tutti i diritti riservati</p>
+      </footer>
+    </main>
+    <script>
+      /* ==========================================================================
+       CONFIGURAZIONE CENTRALIZZATA (Modifica qui per gli anni futuri)
+       ========================================================================== */
+      const STORAGE_KEY = "calcolatore_stipendio_tragitto_v1";
+
+      const CONFIG = {
+        weeksPerMonth: 4,
+        weeksPerYearEstimate: 52,
+
+        defaults: {
+          activeTab: "stipendio",
+          giorniSettimana: 5,
+          giorniUfficio: 3,
+
+          // Stipendio
+          inputMode: "mensile", // 'mensile' | 'ral' | 'orario'
+          lordoMensile: 2400,
+          oreGiorno: 8,
+          mensilita: 13,
+          contratto: "indeterminato",
+          addizionaliPerc: 2.1,
+          buoniPastoMensili: 0,
+          coniugeACarico: false,
+          figliACarico: 0,
+          impatriati: false,
+
+          // Tragitto
+          trasportoMode: "auto", // 'auto' | 'mezzi'
+          autoTipo: "utilitaria", // 'utilitaria' | 'berlina' | 'sportiva'
+          carburante: "benzina", // 'benzina' | 'gasolio' | 'ibrido' | 'ev'
+          kmAndata: 20,
+          prezzoLitro: 1.8,
+          prezzoKwh: 0.25,
+          efficienza: 18, // km/l o km/kWh (aggiornato da auto/carburante se non sovrascritto)
+          efficienzaCustom: false,
+          mezziMode: "biglietto", // 'biglietto' | 'abbonamento'
+          costoBiglietto: 2.2,
+          costoAbbonamento: 50,
+
+          // In tasca
+          costoPranzo: 10,
+          scalaBuoniPranzo: true,
+        },
+
+        sliders: {
+          mensile: {
+            min: 800,
+            max: 10000,
+            step: 50,
+            ticks: ["€ 800", "€ 3.000", "€ 6.000", "€ 10.000"],
+          },
+          ral: {
+            min: 10000,
+            max: 120000,
+            step: 500,
+            ticks: ["€ 10k", "€ 40k", "€ 80k", "€ 120k"],
+          },
+          orario: {
+            min: 8,
+            max: 90,
+            step: 1,
+            ticks: ["€ 8/h", "€ 25/h", "€ 50/h", "€ 90/h"],
+          },
+        },
+
+        // Efficienza predefinita (km/l per termici/ibridi, km/kWh per EV)
+        efficienzaDefaults: {
+          utilitaria: { benzina: 18, gasolio: 22, ibrido: 24, ev: 6.8 },
+          berlina: { benzina: 14, gasolio: 18, ibrido: 20, ev: 5.8 },
+          sportiva: { benzina: 9, gasolio: 12, ibrido: 13, ev: 4.5 },
+        },
+
+        // Opzioni del selettore efficienza per tipo alimentazione
+        efficienzaOptions: {
+          termico: [8, 9, 10, 12, 13, 14, 16, 18, 20, 22, 24, 26],
+          ev: [4.0, 4.5, 5.0, 5.8, 6.2, 6.8, 7.5],
+        },
+
+        // INPS
+        inpsRates: {
+          indeterminato: 0.0919,
+          determinato: 0.0919,
+          apprendistato: 0.0584,
+        },
+
+        // IRPEF
+        irpefBrackets: [
+          { max: 28000, rate: 0.23 },
+          { max: 50000, rate: 0.35 },
+          { max: Infinity, rate: 0.43 },
+        ],
+
+        impatriatiTaxableRatio: 0.5,
+        mesiBuoniPasto: 12,
+
+        detrazioneLavoro: {
+          soglia1: 15000,
+          soglia2: 28000,
+          soglia3: 50000,
+          base1: 1955,
+          base2: 1910,
+          bonus2: 1190,
+          bonusFasciaExtraMin: 25000,
+          bonusFasciaExtraMax: 35000,
+          bonusFasciaExtraImporto: 65,
+        },
+
+        carichiFamiglia: {
+          coniugeMax: 690,
+          coniugeSogliaZero: 80000,
+          figlioBase: 950,
+          figlioSogliaBase: 95000,
+        },
+      };
+
+      /* ==========================================================================
+       STATO E PERSISTENZA localStorage
+       ========================================================================== */
+      function creaStatoIniziale() {
+        const d = CONFIG.defaults;
+        const ralIniziale = d.lordoMensile * d.mensilita;
+        const effDef = CONFIG.efficienzaDefaults[d.autoTipo][d.carburante];
+        return {
+          ...d,
+          ral: ralIniziale,
+          tariffaOraria: Math.max(
+            1,
+            Math.round(
+              ralIniziale /
+                (d.oreGiorno * d.giorniSettimana * CONFIG.weeksPerYearEstimate),
+            ),
+          ),
+          efficienza: effDef,
+        };
+      }
+
+      let state = creaStatoIniziale();
+
+      function salvaStato() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function caricaStato() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          state = { ...creaStatoIniziale(), ...parsed };
+        } catch (_) {}
+      }
+
+      /* ==========================================================================
+       CALCOLI FISCALI & TRAGITTO
+       ========================================================================== */
+      function calcolaIrpefLorda(imponibile) {
+        let imposta = 0;
+        let precedente = 0;
+        for (const scaglione of CONFIG.irpefBrackets) {
+          if (imponibile > precedente) {
+            const base = Math.min(imponibile, scaglione.max) - precedente;
+            imposta += base * scaglione.rate;
+            precedente = scaglione.max;
+          }
+        }
+        return imposta;
+      }
+
+      function calcolaDetrazioneLavoro(imponibile) {
+        const d = CONFIG.detrazioneLavoro;
+        if (imponibile <= 0) return 0;
+        let detrazione = 0;
+        if (imponibile <= d.soglia1) {
+          detrazione = d.base1;
+        } else if (imponibile <= d.soglia2) {
+          detrazione =
+            d.base2 +
+            d.bonus2 * ((d.soglia2 - imponibile) / (d.soglia2 - d.soglia1));
+        } else if (imponibile <= d.soglia3) {
+          detrazione =
+            d.base2 * ((d.soglia3 - imponibile) / (d.soglia3 - d.soglia2));
+        }
+        if (
+          imponibile > d.bonusFasciaExtraMin &&
+          imponibile <= d.bonusFasciaExtraMax
+        ) {
+          detrazione += d.bonusFasciaExtraImporto;
+        }
+        return Math.max(0, detrazione);
+      }
+
+      function calcolaDetrazioneCarichi(imponibile, haConiuge, numFigli) {
+        let totale = 0;
+        const cf = CONFIG.carichiFamiglia;
+        if (haConiuge && imponibile < cf.coniugeSogliaZero) {
+          totale +=
+            imponibile <= 40000
+              ? cf.coniugeMax
+              : cf.coniugeMax * ((cf.coniugeSogliaZero - imponibile) / 40000);
+        }
+        if (numFigli > 0) {
+          const sogliaFigli = cf.figlioSogliaBase + (numFigli - 1) * 15000;
+          if (imponibile < sogliaFigli) {
+            const detPerFiglio =
+              cf.figlioBase * ((sogliaFigli - imponibile) / sogliaFigli);
+            totale += Math.max(0, detPerFiglio * numFigli);
+          }
+        }
+        return Math.max(0, totale);
+      }
+
+      function calcolaStipendio() {
+        const ral = Math.max(0, Number(state.ral) || 0);
+        const inps =
+          ral *
+          (CONFIG.inpsRates[state.contratto] || CONFIG.inpsRates.indeterminato);
+        let imponibile = Math.max(0, ral - inps);
+        if (state.impatriati) imponibile *= CONFIG.impatriatiTaxableRatio;
+
+        const irpefLorda = calcolaIrpefLorda(imponibile);
+        const detLavoro = calcolaDetrazioneLavoro(imponibile);
+        const detCarichi = calcolaDetrazioneCarichi(
+          imponibile,
+          state.coniugeACarico,
+          state.figliACarico,
+        );
+        const irpefNetta = Math.max(0, irpefLorda - detLavoro - detCarichi);
+
+        const addizionali = imponibile * (state.addizionaliPerc / 100);
+        const buoniMensili = Math.max(0, Number(state.buoniPastoMensili) || 0);
+        const benefitAnnuale = buoniMensili * CONFIG.mesiBuoniPasto;
+
+        const nettoSenzaBenefit = Math.max(
+          0,
+          ral - inps - irpefNetta - addizionali,
+        );
+        const nettoAnnualeTotale = nettoSenzaBenefit + benefitAnnuale;
+        const nettoMensileCash = nettoSenzaBenefit / state.mensilita;
+        const nettoMensileTotale = nettoMensileCash + buoniMensili;
+
+        const trattenute = inps + irpefNetta + addizionali;
+        const aliquotaReale = ral > 0 ? (trattenute / ral) * 100 : 0;
+
+        return {
+          ral,
+          inps,
+          imponibile,
+          irpefNetta,
+          addizionali,
+          benefitAnnuale,
+          nettoAnnualeTotale,
+          nettoMensileCash,
+          nettoMensileTotale,
+          aliquotaReale,
+        };
+      }
+
+      function calcolaTragitto() {
+        const giorniMese =
+          Math.max(0, state.giorniUfficio) * CONFIG.weeksPerMonth;
+        const kmAndata = Math.max(0, Number(state.kmAndata) || 0);
+        const kmMese = kmAndata * 2 * giorniMese;
+
+        if (state.trasportoMode === "mezzi") {
+          if (state.mezziMode === "abbonamento") {
+            const costo = Math.max(0, Number(state.costoAbbonamento) || 0);
+            return {
+              costo,
+              giorniMese,
+              kmMese: 0,
+              unitaLabel: "Abbonamento mensile",
+            };
+          }
+          const biglietto = Math.max(0, Number(state.costoBiglietto) || 0);
+          const costo = biglietto * 2 * giorniMese;
+          return {
+            costo,
+            giorniMese,
+            kmMese: 0,
+            unitaLabel: `${giorniMese * 2} corse A/R`,
+          };
+        }
+
+        const isEv = state.carburante === "ev";
+        const costoUnita = isEv
+          ? Math.max(0, Number(state.prezzoKwh) || 0)
+          : Math.max(0, Number(state.prezzoLitro) || 0);
+        const eff = Math.max(0.1, Number(state.efficienza) || 1);
+        const unitaConsumate = kmMese / eff;
+        const costo = unitaConsumate * costoUnita;
+
+        return {
+          costo,
+          giorniMese,
+          kmMese,
+          unitaLabel: isEv
+            ? `${unitaConsumate.toFixed(1)} kWh`
+            : `${unitaConsumate.toFixed(1)} L`,
+        };
+      }
+
+      /* ==========================================================================
+       UI & RENDER
+       ========================================================================== */
+      const euroFmt = new Intl.NumberFormat("it-IT", {
+        style: "currency",
+        currency: "EUR",
+        maximumFractionDigits: 0,
+      });
+
+      const euroDecFmt = new Intl.NumberFormat("it-IT", {
+        style: "currency",
+        currency: "EUR",
+        maximumFractionDigits: 2,
+      });
+
+      function ricalcolaTutto() {
+        const st = calcolaStipendio();
+        const tr = calcolaTragitto();
+
+        const giorniMeseUfficio = state.giorniUfficio * CONFIG.weeksPerMonth;
+        const pranzoLordoMese =
+          Math.max(0, Number(state.costoPranzo) || 0) * giorniMeseUfficio;
+        const buoniMensili = Math.max(0, Number(state.buoniPastoMensili) || 0);
+        const pranzoEffettivo = state.scalaBuoniPranzo
+          ? Math.max(0, pranzoLordoMese - buoniMensili)
+          : pranzoLordoMese;
+
+        const restoInTasca = st.nettoMensileCash - tr.costo - pranzoEffettivo;
+
+        // Header dinamico per scheda
+        const badge = document.getElementById("badge-aliquota");
+        const heroMain = document.getElementById("out-hero-main");
+        const heroSub = document.getElementById("out-hero-sub");
+        const heroSide = document.getElementById("out-hero-side");
+        const heroSideLabel = document.getElementById("out-hero-side-label");
+        const kicker = document.getElementById("header-kicker");
+        const barLeft = document.getElementById("bar-left");
+        const barRight = document.getElementById("bar-right");
+
+        if (state.activeTab === "stipendio") {
+          kicker.textContent = "Stipendio Netto Stimato";
+          badge.textContent = `Pressione: ${st.aliquotaReale.toFixed(1)}%`;
+          heroMain.textContent = euroFmt.format(st.nettoMensileTotale);
+          heroSub.textContent = `al mese (${state.mensilita} mensilità)`;
+          heroSide.textContent = euroFmt.format(st.nettoAnnualeTotale);
+          heroSideLabel.textContent = "netto annuo";
+          const percTasse = Math.min(100, Math.max(0, st.aliquotaReale));
+          barLeft.style.width = `${100 - percTasse}%`;
+          barRight.style.width = `${percTasse}%`;
+        } else if (state.activeTab === "tragitto") {
+          kicker.textContent = "Costo Tragitto Mensile";
+          badge.textContent =
+            state.trasportoMode === "auto"
+              ? state.carburante.toUpperCase()
+              : "MEZZI";
+          heroMain.textContent = euroDecFmt.format(tr.costo);
+          heroSub.textContent = `su 4 settimane (${tr.giorniMese} gg ufficio)`;
+          heroSide.textContent = euroFmt.format(tr.costo * 12);
+          heroSideLabel.textContent = "stima 12 mesi";
+          const percCost =
+            st.nettoMensileCash > 0
+              ? Math.min(100, (tr.costo / st.nettoMensileCash) * 100)
+              : 0;
+          barLeft.style.width = `${100 - percCost}%`;
+          barRight.style.width = `${percCost}%`;
+        } else {
+          kicker.textContent = "Ti Resta in Tasca";
+          badge.textContent = restoInTasca >= 0 ? "Positivo" : "Sotto zero";
+          heroMain.textContent = euroFmt.format(restoInTasca);
+          heroSub.textContent = "al mese (netto − trasporto − pranzi)";
+          heroSide.textContent = euroFmt.format(st.nettoMensileCash);
+          heroSideLabel.textContent = "netto base";
+          const ratio =
+            st.nettoMensileCash > 0
+              ? Math.min(
+                  100,
+                  Math.max(0, (restoInTasca / st.nettoMensileCash) * 100),
+                )
+              : 0;
+          barLeft.style.width = `${ratio}%`;
+          barRight.style.width = `${100 - ratio}%`;
+        }
+
+        // Sottotitolo conversione Stipendio
+        const subImporto = document.getElementById("sub-importo");
+        if (state.inputMode === "mensile") {
+          subImporto.textContent = `Equivale a ${euroFmt.format(st.ral)} di RAL`;
+        } else if (state.inputMode === "ral") {
+          subImporto.textContent = `Equivale a ${euroFmt.format(st.ral / state.mensilita)} lordi/mese`;
+        } else {
+          subImporto.textContent = `Stima ${euroFmt.format(st.ral)} RAL (${state.giorniSettimana}gg × ${state.oreGiorno}h)`;
+        }
+
+        // Dettaglio annuale Stipendio
+        document.getElementById("det-ral").textContent = euroFmt.format(st.ral);
+        document.getElementById("det-inps").textContent =
+          `- ${euroFmt.format(st.inps)}`;
+        document.getElementById("det-imponibile").textContent = euroFmt.format(
+          st.imponibile,
+        );
+        document.getElementById("det-irpef").textContent =
+          `- ${euroFmt.format(st.irpefNetta)}`;
+        document.getElementById("det-addizionali").textContent =
+          `- ${euroFmt.format(st.addizionali)}`;
+        document.getElementById("det-benefit").textContent =
+          `+ ${euroFmt.format(st.benefitAnnuale)}`;
+        document.getElementById("det-netto").textContent = euroFmt.format(
+          st.nettoAnnualeTotale,
+        );
+
+        // Dettaglio Tragitto
+        document.getElementById("tr-giorni-mese").textContent = tr.giorniMese;
+        document.getElementById("tr-km-mese").textContent =
+          `${tr.kmMese.toFixed(0)} km`;
+        document.getElementById("tr-unita").textContent = tr.unitaLabel;
+        document.getElementById("tr-costo").textContent = euroDecFmt.format(
+          tr.costo,
+        );
+
+        // Dettaglio In tasca
+        document.getElementById("tasca-netto-ref").textContent = euroFmt.format(
+          st.nettoMensileCash,
+        );
+        document.getElementById("tb-netto").textContent = euroFmt.format(
+          st.nettoMensileCash,
+        );
+        document.getElementById("tb-trasporto").textContent =
+          `- ${euroDecFmt.format(tr.costo)}`;
+        document.getElementById("tb-pranzo").textContent =
+          `- ${euroDecFmt.format(pranzoEffettivo)}`;
+        const tbResto = document.getElementById("tb-resto");
+        tbResto.textContent = euroFmt.format(restoInTasca);
+        tbResto.className =
+          restoInTasca >= 0
+            ? "font-extrabold text-emerald-700"
+            : "font-extrabold text-rose-600";
+
+        salvaStato();
+      }
+
+      function aggiornaTabUI() {
+        document
+          .querySelectorAll(".tab-panel")
+          .forEach((p) => p.classList.add("hidden"));
+        document
+          .getElementById(`tab-${state.activeTab}`)
+          .classList.remove("hidden");
+        document.querySelectorAll(".btn-tab").forEach((btn) => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = active
+            ? "btn-tab py-3 flex flex-col items-center gap-0.5 text-xs font-bold text-indigo-600 border-b-2 border-indigo-600"
+            : "btn-tab py-3 flex flex-col items-center gap-0.5 text-xs font-semibold text-slate-500";
+        });
+      }
+
+      function aggiornaModalitaStipendio() {
+        const cfg = CONFIG.sliders[state.inputMode];
+        const inputImporto = document.getElementById("input-importo");
+        const sliderImporto = document.getElementById("slider-importo");
+        const orarioExtra = document.getElementById("orario-extra");
+
+        document.querySelectorAll(".btn-mode").forEach((btn) => {
+          const active = btn.dataset.mode === state.inputMode;
+          btn.className = active
+            ? "btn-mode py-2 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition-all"
+            : "btn-mode py-2 rounded-lg text-xs font-bold text-slate-500 transition-all";
+        });
+
+        orarioExtra.classList.toggle("hidden", state.inputMode !== "orario");
+
+        let val = Math.round(state.ral / state.mensilita);
+        if (state.inputMode === "ral") {
+          document.getElementById("label-importo").textContent =
+            "RAL (Annua Lorda)";
+          val = Math.round(state.ral);
+        } else if (state.inputMode === "orario") {
+          document.getElementById("label-importo").textContent =
+            "Costo Orario Lordo";
+          val = Number(state.tariffaOraria) || 0;
+        } else {
+          document.getElementById("label-importo").textContent =
+            "Lordo Mensile";
+        }
+
+        inputImporto.step = cfg.step;
+        inputImporto.value = val;
+        sliderImporto.min = cfg.min;
+        sliderImporto.max = cfg.max;
+        sliderImporto.step = cfg.step;
+        sliderImporto.value = Math.min(cfg.max, Math.max(cfg.min, val));
+        document.getElementById("slider-ticks").innerHTML = cfg.ticks
+          .map((t) => `<span>${t}</span>`)
+          .join("");
+      }
+
+      function aggiornaBottoniMensilita() {
+        document.querySelectorAll(".btn-mensilita").forEach((btn) => {
+          const active = Number(btn.dataset.val) === state.mensilita;
+          btn.className = active
+            ? "btn-mensilita py-2.5 rounded-xl text-sm font-bold border bg-indigo-600 text-white border-indigo-600 transition-all"
+            : "btn-mensilita py-2.5 rounded-xl text-sm font-bold border bg-white text-slate-700 border-slate-300 transition-all";
+        });
+      }
+
+      function popolaEfficienzaSelect(forceDefault = false) {
+        const isEv = state.carburante === "ev";
+        const selectEff = document.getElementById("select-efficienza");
+        document.getElementById("label-efficienza").textContent = isEv
+          ? "Consumo (km / kWh)"
+          : "Consumo (km / L)";
+
+        if (forceDefault || !state.efficienzaCustom) {
+          state.efficienza =
+            CONFIG.efficienzaDefaults[state.autoTipo][state.carburante];
+        }
+
+        const opts = isEv
+          ? CONFIG.efficienzaOptions.ev
+          : CONFIG.efficienzaOptions.termico;
+        const setVals = new Set([...opts, Number(state.efficienza)]);
+        const sorted = Array.from(setVals).sort((a, b) => a - b);
+
+        selectEff.innerHTML = sorted
+          .map((v) => {
+            const isDef =
+              v === CONFIG.efficienzaDefaults[state.autoTipo][state.carburante];
+            const unit = isEv ? "km/kWh" : "km/l";
+            return `<option value="${v}">${v} ${unit}${isDef ? " (default)" : ""}</option>`;
+          })
+          .join("");
+        selectEff.value = String(state.efficienza);
+      }
+
+      function aggiornaTrasportoUI() {
+        const isAuto = state.trasportoMode === "auto";
+        document
+          .getElementById("panel-auto")
+          .classList.toggle("hidden", !isAuto);
+        document
+          .getElementById("panel-mezzi")
+          .classList.toggle("hidden", isAuto);
+
+        document.querySelectorAll(".btn-trasporto").forEach((btn) => {
+          const active = btn.dataset.trasporto === state.trasportoMode;
+          btn.className = active
+            ? "btn-trasporto py-2.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition-all"
+            : "btn-trasporto py-2.5 rounded-lg text-xs font-bold text-slate-500 transition-all";
+        });
+
+        const isAbb = state.mezziMode === "abbonamento";
+        document
+          .getElementById("box-biglietto")
+          .classList.toggle("hidden", isAbb);
+        document
+          .getElementById("box-abbonamento")
+          .classList.toggle("hidden", !isAbb);
+
+        document.querySelectorAll(".btn-mezzi").forEach((btn) => {
+          const active = btn.dataset.mezzi === state.mezziMode;
+          btn.className = active
+            ? "btn-mezzi py-2 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition-all"
+            : "btn-mezzi py-2 rounded-lg text-xs font-bold text-slate-500 transition-all";
+        });
+      }
+
+      function sincronizzaRalDaOrario() {
+        state.ral =
+          (Number(state.tariffaOraria) || 0) *
+          (Number(state.oreGiorno) || 0) *
+          (Number(state.giorniSettimana) || 0) *
+          CONFIG.weeksPerYearEstimate;
+      }
+
+      function bindAllControls() {
+        document.getElementById("label-giorni-sett").textContent =
+          state.giorniSettimana;
+        document.getElementById("label-giorni-ufficio").textContent =
+          state.giorniUfficio;
+        document.getElementById("input-ore-giorno").value = state.oreGiorno;
+        document.getElementById("label-settimane-anno").textContent =
+          CONFIG.weeksPerYearEstimate;
+        document.getElementById("select-contratto").value = state.contratto;
+        document.getElementById("slider-addizionali").value =
+          state.addizionaliPerc;
+        document.getElementById("label-addizionali").textContent =
+          `${Number(state.addizionaliPerc).toFixed(1)}%`;
+        document.getElementById("input-buoni").value =
+          state.buoniPastoMensili || "";
+        document.getElementById("check-coniuge").checked = state.coniugeACarico;
+        document.getElementById("check-impatriati").checked = state.impatriati;
+        document.getElementById("label-figli").textContent = state.figliACarico;
+
+        document.getElementById("select-auto-tipo").value = state.autoTipo;
+        document.getElementById("select-carburante").value = state.carburante;
+        document.getElementById("input-km-andata").value = state.kmAndata;
+        document.getElementById("input-prezzo-litro").value = state.prezzoLitro;
+        document.getElementById("input-prezzo-kwh").value = state.prezzoKwh;
+        document.getElementById("input-biglietto").value = state.costoBiglietto;
+        document.getElementById("input-abbonamento").value =
+          state.costoAbbonamento;
+
+        document.getElementById("input-costo-pranzo").value = state.costoPranzo;
+        document.getElementById("check-scala-buoni").checked =
+          state.scalaBuoniPranzo;
+
+        aggiornaTabUI();
+        aggiornaBottoniMensilita();
+        aggiornaModalitaStipendio();
+        aggiornaTrasportoUI();
+        popolaEfficienzaSelect(false);
+      }
+
+      function init() {
+        caricaStato();
+        bindAllControls();
+
+        // Aggiorna anno footer
+        document.getElementById("footer-year").textContent =
+          new Date().getFullYear();
+
+        // Navigazione schede
+        document.querySelectorAll(".btn-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeTab = btn.dataset.tab;
+            aggiornaTabUI();
+            ricalcolaTutto();
+          });
+        });
+
+        // Reset localStorage
+        document.getElementById("btn-reset").addEventListener("click", () => {
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (_) {}
+          state = creaStatoIniziale();
+          bindAllControls();
+          ricalcolaTutto();
+        });
+
+        // Parametri comuni
+        document
+          .getElementById("giorni-sett-minus")
+          .addEventListener("click", () => {
+            state.giorniSettimana = Math.max(1, state.giorniSettimana - 1);
+            state.giorniUfficio = Math.min(
+              state.giorniUfficio,
+              state.giorniSettimana,
+            );
+            document.getElementById("label-giorni-sett").textContent =
+              state.giorniSettimana;
+            document.getElementById("label-giorni-ufficio").textContent =
+              state.giorniUfficio;
+            if (state.inputMode === "orario") sincronizzaRalDaOrario();
+            ricalcolaTutto();
+          });
+        document
+          .getElementById("giorni-sett-plus")
+          .addEventListener("click", () => {
+            state.giorniSettimana = Math.min(7, state.giorniSettimana + 1);
+            document.getElementById("label-giorni-sett").textContent =
+              state.giorniSettimana;
+            if (state.inputMode === "orario") sincronizzaRalDaOrario();
+            ricalcolaTutto();
+          });
+        document
+          .getElementById("giorni-ufficio-minus")
+          .addEventListener("click", () => {
+            state.giorniUfficio = Math.max(0, state.giorniUfficio - 1);
+            document.getElementById("label-giorni-ufficio").textContent =
+              state.giorniUfficio;
+            ricalcolaTutto();
+          });
+        document
+          .getElementById("giorni-ufficio-plus")
+          .addEventListener("click", () => {
+            state.giorniUfficio = Math.min(
+              state.giorniSettimana,
+              state.giorniUfficio + 1,
+            );
+            document.getElementById("label-giorni-ufficio").textContent =
+              state.giorniUfficio;
+            ricalcolaTutto();
+          });
+
+        // Modalità Stipendio
+        document.querySelectorAll(".btn-mode").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.inputMode = btn.dataset.mode;
+            aggiornaModalitaStipendio();
+            ricalcolaTutto();
+          });
+        });
+
+        const inputImporto = document.getElementById("input-importo");
+        const sliderImporto = document.getElementById("slider-importo");
+
+        function applicaImporto(val) {
+          const clean = Math.max(0, Number(val) || 0);
+          if (state.inputMode === "mensile") {
+            state.ral = clean * state.mensilita;
+          } else if (state.inputMode === "ral") {
+            state.ral = clean;
+          } else {
+            state.tariffaOraria = clean;
+            sincronizzaRalDaOrario();
+          }
+          ricalcolaTutto();
+        }
+
+        inputImporto.addEventListener("input", (e) => {
+          const cfg = CONFIG.sliders[state.inputMode];
+          const v = Math.max(0, Number(e.target.value) || 0);
+          sliderImporto.value = Math.min(cfg.max, Math.max(cfg.min, v));
+          applicaImporto(v);
+        });
+
+        sliderImporto.addEventListener("input", (e) => {
+          const v = Number(e.target.value);
+          inputImporto.value = v;
+          applicaImporto(v);
+        });
+
+        document
+          .getElementById("input-ore-giorno")
+          .addEventListener("input", (e) => {
+            state.oreGiorno = Math.max(0, Number(e.target.value) || 0);
+            if (state.inputMode === "orario") sincronizzaRalDaOrario();
+            ricalcolaTutto();
+          });
+
+        document.querySelectorAll(".btn-mensilita").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nextM = Number(btn.dataset.val);
+            if (state.inputMode === "mensile") {
+              const mensileAttuale = Number(inputImporto.value) || 0;
+              state.mensilita = nextM;
+              state.ral = mensileAttuale * state.mensilita;
+            } else {
+              state.mensilita = nextM;
+            }
+            aggiornaBottoniMensilita();
+            ricalcolaTutto();
+          });
+        });
+
+        document
+          .getElementById("select-contratto")
+          .addEventListener("change", (e) => {
+            state.contratto = e.target.value;
+            ricalcolaTutto();
+          });
+
+        document
+          .getElementById("slider-addizionali")
+          .addEventListener("input", (e) => {
+            state.addizionaliPerc = Number(e.target.value);
+            document.getElementById("label-addizionali").textContent =
+              `${state.addizionaliPerc.toFixed(1)}%`;
+            ricalcolaTutto();
+          });
+
+        document
+          .getElementById("input-buoni")
+          .addEventListener("input", (e) => {
+            state.buoniPastoMensili = Math.max(0, Number(e.target.value) || 0);
+            ricalcolaTutto();
+          });
+
+        document
+          .getElementById("check-coniuge")
+          .addEventListener("change", (e) => {
+            state.coniugeACarico = e.target.checked;
+            ricalcolaTutto();
+          });
+
+        document
+          .getElementById("check-impatriati")
+          .addEventListener("change", (e) => {
+            state.impatriati = e.target.checked;
+            ricalcolaTutto();
+          });
+
+        document.getElementById("figli-minus").addEventListener("click", () => {
+          state.figliACarico = Math.max(0, state.figliACarico - 1);
+          document.getElementById("label-figli").textContent =
+            state.figliACarico;
+          ricalcolaTutto();
+        });
+
+        document.getElementById("figli-plus").addEventListener("click", () => {
+          state.figliACarico = Math.min(10, state.figliACarico + 1);
+          document.getElementById("label-figli").textContent =
+            state.figliACarico;
+          ricalcolaTutto();
+        });
+
+        document
+          .getElementById("btn-accordion")
+          .addEventListener("click", () => {
+            document.getElementById("accordion-panel").classList.toggle("open");
+            document
+              .getElementById("accordion-icon")
+              .classList.toggle("rotate-180");
+          });
+
+        // Tragitto
+        document.querySelectorAll(".btn-trasporto").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.trasportoMode = btn.dataset.trasporto;
+            aggiornaTrasportoUI();
+            ricalcolaTutto();
+          });
+        });
+
+        document.querySelectorAll(".btn-mezzi").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.mezziMode = btn.dataset.mezzi;
+            aggiornaTrasportoUI();
+            ricalcolaTutto();
+          });
+        });
+
+        document
+          .getElementById("select-auto-tipo")
+          .addEventListener("change", (e) => {
+            state.autoTipo = e.target.value;
+            state.efficienzaCustom = false;
+            popolaEfficienzaSelect(true);
+            ricalcolaTutto();
+          });
+
+        document
+          .getElementById("select-carburante")
+          .addEventListener("change", (e) => {
+            state.carburante = e.target.value;
+            state.efficienzaCustom = false;
+            popolaEfficienzaSelect(true);
+            ricalcolaTutto();
+          });
+
+        document
+          .getElementById("select-efficienza")
+          .addEventListener("change", (e) => {
+            state.efficienza = Number(e.target.value);
+            state.efficienzaCustom = true;
+            ricalcolaTutto();
+          });
+
+        document
+          .getElementById("btn-efficienza-default")
+          .addEventListener("click", () => {
+            state.efficienzaCustom = false;
+            popolaEfficienzaSelect(true);
+            ricalcolaTutto();
+          });
+
+        document
+          .getElementById("input-km-andata")
+          .addEventListener("input", (e) => {
+            state.kmAndata = Math.max(0, Number(e.target.value) || 0);
+            ricalcolaTutto();
+          });
+        document
+          .getElementById("input-prezzo-litro")
+          .addEventListener("input", (e) => {
+            state.prezzoLitro = Math.max(0, Number(e.target.value) || 0);
+            ricalcolaTutto();
+          });
+        document
+          .getElementById("input-prezzo-kwh")
+          .addEventListener("input", (e) => {
+            state.prezzoKwh = Math.max(0, Number(e.target.value) || 0);
+            ricalcolaTutto();
+          });
+        document
+          .getElementById("input-biglietto")
+          .addEventListener("input", (e) => {
+            state.costoBiglietto = Math.max(0, Number(e.target.value) || 0);
+            ricalcolaTutto();
+          });
+        document
+          .getElementById("input-abbonamento")
+          .addEventListener("input", (e) => {
+            state.costoAbbonamento = Math.max(0, Number(e.target.value) || 0);
+            ricalcolaTutto();
+          });
+
+        // In tasca
+        document
+          .getElementById("input-costo-pranzo")
+          .addEventListener("input", (e) => {
+            state.costoPranzo = Math.max(0, Number(e.target.value) || 0);
+            ricalcolaTutto();
+          });
+        document
+          .getElementById("check-scala-buoni")
+          .addEventListener("change", (e) => {
+            state.scalaBuoniPranzo = e.target.checked;
+            ricalcolaTutto();
+          });
+
+        ricalcolaTutto();
+      }
+
+      document.addEventListener("DOMContentLoaded", init);
+    </script>
+  </body>
+</html>
