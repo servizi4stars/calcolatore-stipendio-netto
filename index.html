@@ -2,11 +2,20 @@
 <html lang="it">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stipendio netto calc</title>
     <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      name="description"
+      content="Calcolo stipendio netto italiano da Lordo Mensile, RAL o Costo Orario, con stima costi di tragitto e bilancio mensile in tasca."
     />
-    <title>Stipendio, Tragitto e Bilancio in Tasca</title>
+    <meta name="theme-color" content="#4f46e5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+
     <!-- Tailwind CSS via CDN (HTTPS) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -50,16 +59,17 @@
     </style>
   </head>
   <body
-    class="bg-slate-100 text-slate-800 antialiased min-h-screen flex justify-center"
+    class="bg-slate-100 text-slate-800 antialiased min-h-screen flex justify-center md:px-4"
   >
     <main
-      class="w-full max-w-md bg-white min-h-screen shadow-xl flex flex-col relative pb-20"
+      class="w-full max-w-md md:max-w-4xl lg:max-w-6xl bg-white min-h-screen md:min-h-0 md:my-6 md:rounded-3xl shadow-xl flex flex-col relative pb-6 overflow-x-clip"
     >
       <!-- HEADER STICKY -->
       <header
-        class="sticky top-0 z-20 bg-indigo-600 text-white px-5 pt-4 pb-4 rounded-b-3xl shadow-lg"
+        id="app-header"
+        class="sticky top-0 z-20 bg-indigo-600 text-white px-5 md:px-8 pt-4 pb-4 rounded-b-3xl md:rounded-t-3xl md:rounded-b-none shadow-lg"
       >
-        <div class="flex justify-between items-center mb-2">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
           <span
             id="header-kicker"
             class="text-[11px] font-semibold uppercase tracking-wider text-indigo-200"
@@ -75,32 +85,48 @@
             </span>
             <button
               type="button"
+              id="btn-install-pwa"
+              class="hidden text-[11px] bg-emerald-500 hover:bg-emerald-400 text-white px-2.5 py-0.5 rounded-full font-semibold transition-colors shadow-sm"
+            >
+              Installa App
+            </button>
+            <button
+              type="button"
               id="btn-reset"
               title="Ripristina valori predefiniti"
-              class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-full font-medium transition-colors"
+              class="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-0.5 rounded-full font-medium transition-colors"
             >
               Reset
             </button>
           </div>
         </div>
 
-        <div class="flex items-baseline justify-between">
+        <div class="flex items-baseline justify-between gap-4">
           <div>
             <p
-              class="text-4xl font-extrabold tracking-tight"
+              class="text-4xl md:text-5xl font-extrabold tracking-tight"
               id="out-hero-main"
             >
               € 0
             </p>
-            <p class="text-xs text-indigo-200 mt-0.5" id="out-hero-sub">
+            <p
+              class="text-xs md:text-sm text-indigo-200 mt-0.5"
+              id="out-hero-sub"
+            >
               al mese (13 mensilità)
             </p>
           </div>
           <div class="text-right">
-            <p class="text-lg font-bold text-indigo-50" id="out-hero-side">
+            <p
+              class="text-lg md:text-2xl font-bold text-indigo-50"
+              id="out-hero-side"
+            >
               € 0
             </p>
-            <p class="text-[11px] text-indigo-200" id="out-hero-side-label">
+            <p
+              class="text-[11px] md:text-xs text-indigo-200"
+              id="out-hero-side-label"
+            >
               netto annuo
             </p>
           </div>
@@ -123,43 +149,41 @@
         </div>
       </header>
 
-      <!-- TOP NAV (3 schede sotto l'header viola) -->
+      <!-- TOP NAV (3 schede subito sotto l'header viola) -->
       <nav
-        class="sticky top-[148px] z-10 bg-white/95 backdrop-blur border-b border-slate-200 grid grid-cols-3"
+        id="top-nav"
+        class="bg-white/95 backdrop-blur border-b border-slate-200 grid grid-cols-3 z-10 md:px-4"
       >
         <button
           type="button"
           data-tab="stipendio"
-          class="btn-tab py-3 flex flex-col items-center gap-0.5 text-xs font-bold text-indigo-600 border-b-2 border-indigo-600"
+          class="btn-tab py-3.5 flex flex-col items-center gap-0.5 text-xs md:text-sm font-bold text-indigo-600 border-b-2 border-indigo-600"
         >
           <span>Stipendio</span>
         </button>
         <button
           type="button"
           data-tab="tragitto"
-          class="btn-tab py-3 flex flex-col items-center gap-0.5 text-xs font-semibold text-slate-500"
+          class="btn-tab py-3.5 flex flex-col items-center gap-0.5 text-xs md:text-sm font-semibold text-slate-500"
         >
           <span>Tragitto</span>
         </button>
         <button
           type="button"
           data-tab="tasca"
-          class="btn-tab py-3 flex flex-col items-center gap-0.5 text-xs font-semibold text-slate-500"
+          class="btn-tab py-3.5 flex flex-col items-center gap-0.5 text-xs md:text-sm font-semibold text-slate-500"
         >
           <span>In tasca</span>
         </button>
       </nav>
 
       <!-- PARAMETRI COMUNI (condivisi tra le 3 schede) -->
-      <section class="px-5 pt-4">
+      <section class="px-5 md:px-8 pt-5">
         <div
-          class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 grid grid-cols-2 gap-3"
+          class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 md:p-4 grid grid-cols-2 md:max-w-lg gap-3"
         >
           <div>
-            <label
-              for="input-giorni-sett"
-              class="block text-[11px] font-semibold text-slate-600 mb-1"
-            >
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">
               Giorni lavoro / sett.
             </label>
             <div
@@ -183,10 +207,7 @@
             </div>
           </div>
           <div>
-            <label
-              for="input-giorni-ufficio"
-              class="block text-[11px] font-semibold text-slate-600 mb-1"
-            >
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">
               Giorni in ufficio / sett.
             </label>
             <div
@@ -215,355 +236,372 @@
       <!-- ====================================================================
          SCHEDA 1: STIPENDIO
          ==================================================================== -->
-      <section id="tab-stipendio" class="tab-panel px-5 pt-5 space-y-5 flex-1">
-        <!-- Selettore modalità -->
-        <div>
-          <div
-            class="bg-slate-100 p-1 rounded-xl grid grid-cols-3 gap-1 mb-4"
-            id="mode-switch"
-          >
-            <button
-              type="button"
-              data-mode="mensile"
-              class="btn-mode py-2 rounded-lg text-xs font-bold transition-all"
-            >
-              Mensile
-            </button>
-            <button
-              type="button"
-              data-mode="ral"
-              class="btn-mode py-2 rounded-lg text-xs font-bold transition-all"
-            >
-              RAL
-            </button>
-            <button
-              type="button"
-              data-mode="orario"
-              class="btn-mode py-2 rounded-lg text-xs font-bold transition-all"
-            >
-              Orario
-            </button>
-          </div>
-
-          <!-- Input principale -->
-          <div class="flex justify-between items-center mb-2">
+      <section id="tab-stipendio" class="tab-panel px-5 md:px-8 pt-5 flex-1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Colonna Controlli -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- Selettore modalità -->
             <div>
-              <label
-                for="input-importo"
-                id="label-importo"
-                class="block text-sm font-semibold text-slate-700"
-              >
-                Lordo Mensile
-              </label>
-              <span
-                id="sub-importo"
-                class="text-[11px] font-medium text-indigo-600"
-              >
-                Equivale a € 0 RAL
-              </span>
-            </div>
-            <div class="relative w-36">
-              <span
-                class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold"
-                >€</span
-              >
-              <input
-                type="number"
-                id="input-importo"
-                inputmode="decimal"
-                min="0"
-                class="w-full pl-7 pr-3 py-2 text-right font-bold text-lg bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
-              />
-            </div>
-          </div>
-
-          <input type="range" id="slider-importo" class="w-full" />
-          <div
-            class="flex justify-between text-[11px] text-slate-400 mt-1"
-            id="slider-ticks"
-          ></div>
-
-          <!-- Campi extra solo per modalità Orario -->
-          <div
-            id="orario-extra"
-            class="hidden mt-4 p-3.5 bg-indigo-50/60 border border-indigo-100 rounded-2xl grid grid-cols-2 gap-3"
-          >
-            <div>
-              <label
-                for="input-ore-giorno"
-                class="block text-[11px] font-semibold text-indigo-900 mb-1"
-              >
-                Ore / giorno
-              </label>
-              <input
-                type="number"
-                id="input-ore-giorno"
-                inputmode="decimal"
-                min="1"
-                max="16"
-                step="0.5"
-                class="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-sm font-bold text-slate-800 outline-none"
-              />
-            </div>
-            <div>
-              <p class="text-[11px] font-semibold text-indigo-900 mb-1">
-                Settimane / anno
-              </p>
               <div
-                class="px-3 py-2 bg-white/80 border border-indigo-100 rounded-xl text-sm font-bold text-indigo-700"
+                class="bg-slate-100 p-1 rounded-xl grid grid-cols-3 gap-1 mb-4"
+                id="mode-switch"
               >
-                <span id="label-settimane-anno">52</span> (stima)
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Mensilità -->
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-2"
-            >Mensilità</label
-          >
-          <div class="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              data-val="12"
-              class="btn-mensilita py-2.5 rounded-xl text-sm font-bold border transition-all"
-            >
-              12
-            </button>
-            <button
-              type="button"
-              data-val="13"
-              class="btn-mensilita py-2.5 rounded-xl text-sm font-bold border transition-all"
-            >
-              13
-            </button>
-            <button
-              type="button"
-              data-val="14"
-              class="btn-mensilita py-2.5 rounded-xl text-sm font-bold border transition-all"
-            >
-              14
-            </button>
-          </div>
-        </div>
-
-        <!-- Contratto -->
-        <div>
-          <label
-            for="select-contratto"
-            class="block text-sm font-semibold text-slate-700 mb-2"
-            >Tipologia Contratto</label
-          >
-          <select
-            id="select-contratto"
-            class="w-full py-3 px-4 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none"
-          >
-            <option value="indeterminato">
-              Tempo Indeterminato (INPS 9,19%)
-            </option>
-            <option value="determinato">Tempo Determinato (INPS 9,19%)</option>
-            <option value="apprendistato">Apprendistato (INPS 5,84%)</option>
-          </select>
-        </div>
-
-        <!-- Accordion Avanzate -->
-        <div
-          class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/60"
-        >
-          <button
-            type="button"
-            id="btn-accordion"
-            class="w-full px-4 py-3.5 flex justify-between items-center text-left font-semibold text-sm text-slate-700 hover:bg-slate-100 transition-colors"
-          >
-            <span>Opzioni Avanzate (Addizionali, Carichi, Benefit)</span>
-            <svg
-              id="accordion-icon"
-              class="w-5 h-5 text-slate-500 transition-transform duration-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-          </button>
-
-          <div id="accordion-panel" class="accordion-content">
-            <div
-              class="px-4 pb-5 pt-2 space-y-5 border-t border-slate-200 bg-white"
-            >
-              <div>
-                <div class="flex justify-between text-sm mb-1.5">
-                  <label
-                    for="slider-addizionali"
-                    class="font-medium text-slate-700"
-                    >Addizionali Reg. + Com.</label
-                  >
-                  <span class="font-bold text-indigo-600" id="label-addizionali"
-                    >2.1%</span
-                  >
-                </div>
-                <input
-                  type="range"
-                  id="slider-addizionali"
-                  min="0"
-                  max="4.2"
-                  step="0.1"
-                  class="w-full"
-                />
-              </div>
-
-              <div>
-                <label
-                  for="input-buoni"
-                  class="block text-sm font-medium text-slate-700 mb-1"
-                  >Buoni Pasto mensili (esentasse)</label
+                <button
+                  type="button"
+                  data-mode="mensile"
+                  class="btn-mode py-2 rounded-lg text-xs font-bold transition-all"
                 >
-                <div class="relative">
+                  Mensile
+                </button>
+                <button
+                  type="button"
+                  data-mode="ral"
+                  class="btn-mode py-2 rounded-lg text-xs font-bold transition-all"
+                >
+                  RAL
+                </button>
+                <button
+                  type="button"
+                  data-mode="orario"
+                  class="btn-mode py-2 rounded-lg text-xs font-bold transition-all"
+                >
+                  Orario
+                </button>
+              </div>
+
+              <!-- Input principale -->
+              <div class="flex justify-between items-center mb-2">
+                <div>
+                  <label
+                    for="input-importo"
+                    id="label-importo"
+                    class="block text-sm font-semibold text-slate-700"
+                  >
+                    Lordo Mensile
+                  </label>
                   <span
-                    class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-medium"
+                    id="sub-importo"
+                    class="text-[11px] font-medium text-indigo-600"
+                  >
+                    Equivale a € 0 RAL
+                  </span>
+                </div>
+                <div class="relative w-36">
+                  <span
+                    class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold"
                     >€</span
                   >
                   <input
                     type="number"
-                    id="input-buoni"
+                    id="input-importo"
                     inputmode="decimal"
                     min="0"
-                    step="10"
-                    placeholder="0"
-                    class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none"
+                    class="w-full pl-7 pr-3 py-2 text-right font-bold text-lg bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
                   />
                 </div>
               </div>
 
-              <label
-                class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer"
-              >
-                <div>
-                  <p class="text-sm font-medium text-slate-700">
-                    Coniuge a carico
-                  </p>
-                  <p class="text-[11px] text-slate-400">
-                    Reddito annuo coniuge ≤ € 2.840,51
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  id="check-coniuge"
-                  class="w-5 h-5 accent-indigo-600 rounded"
-                />
-              </label>
-
+              <input type="range" id="slider-importo" class="w-full" />
               <div
-                class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200"
+                class="flex justify-between text-[11px] text-slate-400 mt-1"
+                id="slider-ticks"
+              ></div>
+
+              <!-- Campi extra solo per modalità Orario -->
+              <div
+                id="orario-extra"
+                class="hidden mt-4 p-3.5 bg-indigo-50/60 border border-indigo-100 rounded-2xl grid grid-cols-2 gap-3"
               >
                 <div>
-                  <p class="text-sm font-medium text-slate-700">
-                    Figli a carico (&ge; 21 anni)
-                  </p>
-                  <p class="text-[11px] text-slate-400">
-                    Under 21: Assegno Unico
-                  </p>
+                  <label
+                    for="input-ore-giorno"
+                    class="block text-[11px] font-semibold text-indigo-900 mb-1"
+                  >
+                    Ore / giorno
+                  </label>
+                  <input
+                    type="number"
+                    id="input-ore-giorno"
+                    inputmode="decimal"
+                    min="1"
+                    max="16"
+                    step="0.5"
+                    class="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-sm font-bold text-slate-800 outline-none"
+                  />
                 </div>
-                <div class="flex items-center gap-3">
-                  <button
-                    type="button"
-                    id="figli-minus"
-                    class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold"
+                <div>
+                  <p class="text-[11px] font-semibold text-indigo-900 mb-1">
+                    Settimane / anno
+                  </p>
+                  <div
+                    class="px-3 py-2 bg-white/80 border border-indigo-100 rounded-xl text-sm font-bold text-indigo-700"
                   >
-                    -
-                  </button>
-                  <span
-                    id="label-figli"
-                    class="font-bold text-sm w-4 text-center"
-                    >0</span
-                  >
-                  <button
-                    type="button"
-                    id="figli-plus"
-                    class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold"
-                  >
-                    +
-                  </button>
+                    <span id="label-settimane-anno">52</span> (stima)
+                  </div>
                 </div>
               </div>
+            </div>
 
+            <!-- Mensilità -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2"
+                >Mensilità</label
+              >
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  data-val="12"
+                  class="btn-mensilita py-2.5 rounded-xl text-sm font-bold border transition-all"
+                >
+                  12
+                </button>
+                <button
+                  type="button"
+                  data-val="13"
+                  class="btn-mensilita py-2.5 rounded-xl text-sm font-bold border transition-all"
+                >
+                  13
+                </button>
+                <button
+                  type="button"
+                  data-val="14"
+                  class="btn-mensilita py-2.5 rounded-xl text-sm font-bold border transition-all"
+                >
+                  14
+                </button>
+              </div>
+            </div>
+
+            <!-- Contratto -->
+            <div>
               <label
-                class="flex items-center justify-between p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 cursor-pointer"
+                for="select-contratto"
+                class="block text-sm font-semibold text-slate-700 mb-2"
+                >Tipologia Contratto</label
               >
-                <div>
-                  <p class="text-sm font-semibold text-indigo-900">
-                    Regime Impatriati
-                  </p>
-                  <p class="text-[11px] text-indigo-600">
-                    Abbattimento imponibile IRPEF del 50%
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  id="check-impatriati"
-                  class="w-5 h-5 accent-indigo-600 rounded"
-                />
-              </label>
+              <select
+                id="select-contratto"
+                class="w-full py-3 px-4 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none"
+              >
+                <option value="indeterminato">
+                  Tempo Indeterminato (INPS 9,19%)
+                </option>
+                <option value="determinato">
+                  Tempo Determinato (INPS 9,19%)
+                </option>
+                <option value="apprendistato">
+                  Apprendistato (INPS 5,84%)
+                </option>
+              </select>
             </div>
-          </div>
-        </div>
 
-        <!-- Dettaglio Annuale -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-          <h2
-            class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3"
-          >
-            Dettaglio Annuale
-          </h2>
-          <div class="space-y-2 text-sm">
-            <div class="flex justify-between">
-              <span class="text-slate-600">RAL</span
-              ><span class="font-semibold" id="det-ral">€ 0</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-600">INPS</span
-              ><span class="font-semibold text-rose-600" id="det-inps"
-                >- € 0</span
+            <!-- Accordion Avanzate -->
+            <div
+              class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/60"
+            >
+              <button
+                type="button"
+                id="btn-accordion"
+                class="w-full px-4 py-3.5 flex justify-between items-center text-left font-semibold text-sm text-slate-700 hover:bg-slate-100 transition-colors"
               >
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-600">Imponibile</span
-              ><span class="font-medium text-slate-500" id="det-imponibile"
-                >€ 0</span
-              >
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-600">IRPEF Netta</span
-              ><span class="font-semibold text-rose-600" id="det-irpef"
-                >- € 0</span
-              >
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-600">Addizionali</span
-              ><span class="font-semibold text-rose-600" id="det-addizionali"
-                >- € 0</span
-              >
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-600">Buoni pasto</span
-              ><span class="font-semibold text-emerald-600" id="det-benefit"
-                >+ € 0</span
-              >
-            </div>
-            <hr class="border-slate-200 my-1" />
-            <div class="flex justify-between text-base">
-              <span class="font-bold">Netto Annuale</span
-              ><span class="font-extrabold text-indigo-700" id="det-netto"
-                >€ 0</span
-              >
+                <span>Opzioni Avanzate (Addizionali, Carichi, Benefit)</span>
+                <svg
+                  id="accordion-icon"
+                  class="w-5 h-5 text-slate-500 transition-transform duration-300"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+
+              <div id="accordion-panel" class="accordion-content">
+                <div
+                  class="px-4 pb-5 pt-2 space-y-5 border-t border-slate-200 bg-white"
+                >
+                  <div>
+                    <div class="flex justify-between text-sm mb-1.5">
+                      <label
+                        for="slider-addizionali"
+                        class="font-medium text-slate-700"
+                        >Addizionali Reg. + Com.</label
+                      >
+                      <span
+                        class="font-bold text-indigo-600"
+                        id="label-addizionali"
+                        >2.1%</span
+                      >
+                    </div>
+                    <input
+                      type="range"
+                      id="slider-addizionali"
+                      min="0"
+                      max="4.2"
+                      step="0.1"
+                      class="w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      for="input-buoni"
+                      class="block text-sm font-medium text-slate-700 mb-1"
+                      >Buoni Pasto mensili (esentasse)</label
+                    >
+                    <div class="relative">
+                      <span
+                        class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-medium"
+                        >€</span
+                      >
+                      <input
+                        type="number"
+                        id="input-buoni"
+                        inputmode="decimal"
+                        min="0"
+                        step="10"
+                        placeholder="0"
+                        class="w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <label
+                    class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer"
+                  >
+                    <div>
+                      <p class="text-sm font-medium text-slate-700">
+                        Coniuge a carico
+                      </p>
+                      <p class="text-[11px] text-slate-400">
+                        Reddito annuo coniuge ≤ € 2.840,51
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      id="check-coniuge"
+                      class="w-5 h-5 accent-indigo-600 rounded"
+                    />
+                  </label>
+
+                  <div
+                    class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200"
+                  >
+                    <div>
+                      <p class="text-sm font-medium text-slate-700">
+                        Figli a carico (&ge; 21 anni)
+                      </p>
+                      <p class="text-[11px] text-slate-400">
+                        Under 21: Assegno Unico
+                      </p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <button
+                        type="button"
+                        id="figli-minus"
+                        class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold"
+                      >
+                        -
+                      </button>
+                      <span
+                        id="label-figli"
+                        class="font-bold text-sm w-4 text-center"
+                        >0</span
+                      >
+                      <button
+                        type="button"
+                        id="figli-plus"
+                        class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  <label
+                    class="flex items-center justify-between p-3 bg-indigo-50/70 rounded-xl border border-indigo-200 cursor-pointer"
+                  >
+                    <div>
+                      <p class="text-sm font-semibold text-indigo-900">
+                        Regime Impatriati
+                      </p>
+                      <p class="text-[11px] text-indigo-600">
+                        Abbattimento imponibile IRPEF del 50%
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      id="check-impatriati"
+                      class="w-5 h-5 accent-indigo-600 rounded"
+                    />
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
+
+          <!-- Colonna Riepilogo -->
+          <aside class="lg:col-span-5 lg:sticky lg:top-44 space-y-4">
+            <div
+              class="bg-slate-50 border border-slate-200 rounded-2xl p-4 md:p-5"
+            >
+              <h2
+                class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3"
+              >
+                Dettaglio Annuale
+              </h2>
+              <div class="space-y-2.5 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-slate-600">RAL</span
+                  ><span class="font-semibold" id="det-ral">€ 0</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-600">INPS</span
+                  ><span class="font-semibold text-rose-600" id="det-inps"
+                    >- € 0</span
+                  >
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-600">Imponibile</span
+                  ><span class="font-medium text-slate-500" id="det-imponibile"
+                    >€ 0</span
+                  >
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-600">IRPEF Netta</span
+                  ><span class="font-semibold text-rose-600" id="det-irpef"
+                    >- € 0</span
+                  >
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-600">Addizionali</span
+                  ><span
+                    class="font-semibold text-rose-600"
+                    id="det-addizionali"
+                    >- € 0</span
+                  >
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-600">Buoni pasto</span
+                  ><span class="font-semibold text-emerald-600" id="det-benefit"
+                    >+ € 0</span
+                  >
+                </div>
+                <hr class="border-slate-200 my-1" />
+                <div class="flex justify-between text-base">
+                  <span class="font-bold">Netto Annuale</span
+                  ><span class="font-extrabold text-indigo-700" id="det-netto"
+                    >€ 0</span
+                  >
+                </div>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
 
@@ -572,333 +610,351 @@
          ==================================================================== -->
       <section
         id="tab-tragitto"
-        class="tab-panel hidden px-5 pt-5 space-y-5 flex-1"
+        class="tab-panel hidden px-5 md:px-8 pt-5 flex-1"
       >
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-2"
-            >Modalità di trasporto</label
-          >
-          <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
-            <button
-              type="button"
-              data-trasporto="auto"
-              class="btn-trasporto py-2.5 rounded-lg text-xs font-bold transition-all"
-            >
-              Auto propria
-            </button>
-            <button
-              type="button"
-              data-trasporto="mezzi"
-              class="btn-trasporto py-2.5 rounded-lg text-xs font-bold transition-all"
-            >
-              Mezzi pubblici
-            </button>
-          </div>
-        </div>
-
-        <!-- AUTO PROPRIA -->
-        <div id="panel-auto" class="space-y-4">
-          <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Colonna Controlli -->
+          <div class="lg:col-span-7 space-y-5">
             <div>
-              <label
-                for="select-auto-tipo"
-                class="block text-xs font-semibold text-slate-700 mb-1.5"
-                >Tipologia auto</label
+              <label class="block text-sm font-semibold text-slate-700 mb-2"
+                >Modalità di trasporto</label
               >
-              <select
-                id="select-auto-tipo"
-                class="w-full py-2.5 px-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none"
-              >
-                <option value="utilitaria">Utilitaria</option>
-                <option value="berlina">Berlina</option>
-                <option value="sportiva">Sportiva</option>
-              </select>
+              <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
+                <button
+                  type="button"
+                  data-trasporto="auto"
+                  class="btn-trasporto py-2.5 rounded-lg text-xs font-bold transition-all"
+                >
+                  Auto propria
+                </button>
+                <button
+                  type="button"
+                  data-trasporto="mezzi"
+                  class="btn-trasporto py-2.5 rounded-lg text-xs font-bold transition-all"
+                >
+                  Mezzi pubblici
+                </button>
+              </div>
             </div>
-            <div>
-              <label
-                for="select-carburante"
-                class="block text-xs font-semibold text-slate-700 mb-1.5"
-                >Carburante</label
-              >
-              <select
-                id="select-carburante"
-                class="w-full py-2.5 px-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none"
-              >
-                <option value="benzina">Benzina</option>
-                <option value="gasolio">Gasolio</option>
-                <option value="ibrido">Ibrido</option>
-                <option value="ev">EV (Elettrico)</option>
-              </select>
+
+            <!-- AUTO PROPRIA -->
+            <div id="panel-auto" class="space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    for="select-auto-tipo"
+                    class="block text-xs font-semibold text-slate-700 mb-1.5"
+                    >Tipologia auto</label
+                  >
+                  <select
+                    id="select-auto-tipo"
+                    class="w-full py-2.5 px-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none"
+                  >
+                    <option value="utilitaria">Utilitaria</option>
+                    <option value="berlina">Berlina</option>
+                    <option value="sportiva">Sportiva</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    for="select-carburante"
+                    class="block text-xs font-semibold text-slate-700 mb-1.5"
+                    >Carburante</label
+                  >
+                  <select
+                    id="select-carburante"
+                    class="w-full py-2.5 px-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold outline-none"
+                  >
+                    <option value="benzina">Benzina</option>
+                    <option value="gasolio">Gasolio</option>
+                    <option value="ibrido">Ibrido</option>
+                    <option value="ev">EV (Elettrico)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  for="input-km-andata"
+                  class="block text-sm font-semibold text-slate-700 mb-1.5"
+                  >Distanza sola andata (km)</label
+                >
+                <input
+                  type="number"
+                  id="input-km-andata"
+                  inputmode="decimal"
+                  min="0"
+                  step="1"
+                  class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold outline-none"
+                />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    for="input-prezzo-litro"
+                    class="block text-xs font-semibold text-slate-700 mb-1.5"
+                    >Costo carburante (€ / L)</label
+                  >
+                  <input
+                    type="number"
+                    id="input-prezzo-litro"
+                    inputmode="decimal"
+                    min="0"
+                    step="0.01"
+                    class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="input-prezzo-kwh"
+                    class="block text-xs font-semibold text-slate-700 mb-1.5"
+                    >Costo elettrico (€ / kWh)</label
+                  >
+                  <input
+                    type="number"
+                    id="input-prezzo-kwh"
+                    inputmode="decimal"
+                    min="0"
+                    step="0.01"
+                    class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label
+                    for="select-efficienza"
+                    id="label-efficienza"
+                    class="text-xs font-semibold text-slate-700"
+                  >
+                    Consumo (km / L)
+                  </label>
+                  <button
+                    type="button"
+                    id="btn-efficienza-default"
+                    class="text-[11px] font-semibold text-indigo-600 hover:underline"
+                  >
+                    Usa default
+                  </button>
+                </div>
+                <select
+                  id="select-efficienza"
+                  class="w-full py-2.5 px-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold outline-none"
+                ></select>
+                <p class="text-[11px] text-slate-400 mt-1">
+                  Valore predefinito automatico in base ad auto e alimentazione
+                  (modificabile).
+                </p>
+              </div>
+            </div>
+
+            <!-- MEZZI PUBBLICI -->
+            <div id="panel-mezzi" class="hidden space-y-4">
+              <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
+                <button
+                  type="button"
+                  data-mezzi="biglietto"
+                  class="btn-mezzi py-2 rounded-lg text-xs font-bold transition-all"
+                >
+                  Costo biglietto
+                </button>
+                <button
+                  type="button"
+                  data-mezzi="abbonamento"
+                  class="btn-mezzi py-2 rounded-lg text-xs font-bold transition-all"
+                >
+                  Abbonamento mensile
+                </button>
+              </div>
+
+              <div id="box-biglietto">
+                <label
+                  for="input-biglietto"
+                  class="block text-sm font-semibold text-slate-700 mb-1.5"
+                >
+                  Costo biglietto singolo (€)
+                </label>
+                <input
+                  type="number"
+                  id="input-biglietto"
+                  inputmode="decimal"
+                  min="0"
+                  step="0.1"
+                  class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold outline-none"
+                />
+                <p class="text-[11px] text-slate-400 mt-1">
+                  Calcolato come A/R (× 2) × giorni in ufficio × 4 settimane.
+                </p>
+              </div>
+
+              <div id="box-abbonamento" class="hidden">
+                <label
+                  for="input-abbonamento"
+                  class="block text-sm font-semibold text-slate-700 mb-1.5"
+                >
+                  Abbonamento mensile (€)
+                </label>
+                <input
+                  type="number"
+                  id="input-abbonamento"
+                  inputmode="decimal"
+                  min="0"
+                  step="5"
+                  class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold outline-none"
+                />
+              </div>
             </div>
           </div>
 
-          <div>
-            <label
-              for="input-km-andata"
-              class="block text-sm font-semibold text-slate-700 mb-1.5"
-              >Distanza sola andata (km)</label
+          <!-- Colonna Riepilogo -->
+          <aside class="lg:col-span-5 lg:sticky lg:top-44 space-y-4">
+            <div
+              class="bg-slate-50 border border-slate-200 rounded-2xl p-4 md:p-5 space-y-2.5 text-sm"
             >
-            <input
-              type="number"
-              id="input-km-andata"
-              inputmode="decimal"
-              min="0"
-              step="1"
-              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold outline-none"
-            />
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label
-                for="input-prezzo-litro"
-                class="block text-xs font-semibold text-slate-700 mb-1.5"
-                >Costo carburante (€ / L)</label
+              <h2
+                class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2"
               >
-              <input
-                type="number"
-                id="input-prezzo-litro"
-                inputmode="decimal"
-                min="0"
-                step="0.01"
-                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold outline-none"
-              />
+                Stima Mensile (4 settimane)
+              </h2>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Giorni in ufficio / mese</span
+                ><span class="font-semibold" id="tr-giorni-mese">0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Km totali / mese</span
+                ><span class="font-semibold" id="tr-km-mese">0 km</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Unità usata</span
+                ><span class="font-semibold" id="tr-unita">-</span>
+              </div>
+              <hr class="border-slate-200 my-1" />
+              <div class="flex justify-between text-base">
+                <span class="font-bold">Costo Trasporto</span
+                ><span class="font-extrabold text-rose-600" id="tr-costo"
+                  >€ 0</span
+                >
+              </div>
             </div>
-            <div>
-              <label
-                for="input-prezzo-kwh"
-                class="block text-xs font-semibold text-slate-700 mb-1.5"
-                >Costo elettrico (€ / kWh)</label
-              >
-              <input
-                type="number"
-                id="input-prezzo-kwh"
-                inputmode="decimal"
-                min="0"
-                step="0.01"
-                class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold outline-none"
-              />
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-between items-center mb-1.5">
-              <label
-                for="select-efficienza"
-                id="label-efficienza"
-                class="text-xs font-semibold text-slate-700"
-              >
-                Consumo (km / L)
-              </label>
-              <button
-                type="button"
-                id="btn-efficienza-default"
-                class="text-[11px] font-semibold text-indigo-600 hover:underline"
-              >
-                Usa default
-              </button>
-            </div>
-            <select
-              id="select-efficienza"
-              class="w-full py-2.5 px-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold outline-none"
-            ></select>
-            <p class="text-[11px] text-slate-400 mt-1">
-              Valore predefinito automatico in base ad auto e alimentazione
-              (modificabile).
-            </p>
-          </div>
-        </div>
-
-        <!-- MEZZI PUBBLICI -->
-        <div id="panel-mezzi" class="hidden space-y-4">
-          <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
-            <button
-              type="button"
-              data-mezzi="biglietto"
-              class="btn-mezzi py-2 rounded-lg text-xs font-bold transition-all"
-            >
-              Costo biglietto
-            </button>
-            <button
-              type="button"
-              data-mezzi="abbonamento"
-              class="btn-mezzi py-2 rounded-lg text-xs font-bold transition-all"
-            >
-              Abbonamento mensile
-            </button>
-          </div>
-
-          <div id="box-biglietto">
-            <label
-              for="input-biglietto"
-              class="block text-sm font-semibold text-slate-700 mb-1.5"
-            >
-              Costo biglietto singolo (€)
-            </label>
-            <input
-              type="number"
-              id="input-biglietto"
-              inputmode="decimal"
-              min="0"
-              step="0.1"
-              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold outline-none"
-            />
-            <p class="text-[11px] text-slate-400 mt-1">
-              Calcolato come A/R (× 2) × giorni in ufficio × 4 settimane.
-            </p>
-          </div>
-
-          <div id="box-abbonamento" class="hidden">
-            <label
-              for="input-abbonamento"
-              class="block text-sm font-semibold text-slate-700 mb-1.5"
-            >
-              Abbonamento mensile (€)
-            </label>
-            <input
-              type="number"
-              id="input-abbonamento"
-              inputmode="decimal"
-              min="0"
-              step="5"
-              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold outline-none"
-            />
-          </div>
-        </div>
-
-        <!-- Riepilogo Tragitto -->
-        <div
-          class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm"
-        >
-          <h2
-            class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2"
-          >
-            Stima Mensile (4 settimane)
-          </h2>
-          <div class="flex justify-between">
-            <span class="text-slate-600">Giorni in ufficio / mese</span
-            ><span class="font-semibold" id="tr-giorni-mese">0</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-600">Km totali / mese</span
-            ><span class="font-semibold" id="tr-km-mese">0 km</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-600">Unità usata</span
-            ><span class="font-semibold" id="tr-unita">-</span>
-          </div>
-          <hr class="border-slate-200 my-1" />
-          <div class="flex justify-between text-base">
-            <span class="font-bold">Costo Trasporto</span
-            ><span class="font-extrabold text-rose-600" id="tr-costo">€ 0</span>
-          </div>
+          </aside>
         </div>
       </section>
 
       <!-- ====================================================================
          SCHEDA 3: IN TASCA
          ==================================================================== -->
-      <section
-        id="tab-tasca"
-        class="tab-panel hidden px-5 pt-5 space-y-5 flex-1"
-      >
-        <div
-          class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 flex justify-between items-center"
-        >
-          <div>
-            <p class="text-xs font-semibold text-indigo-700">
-              Stipendio netto stimato
-            </p>
-            <p class="text-[11px] text-indigo-500">
-              Dalla scheda Stipendio (buoni pasto esclusi dal cash)
-            </p>
-          </div>
-          <p
-            class="text-xl font-extrabold text-indigo-900"
-            id="tasca-netto-ref"
-          >
-            € 0
-          </p>
-        </div>
-
-        <div>
-          <label
-            for="input-costo-pranzo"
-            class="block text-sm font-semibold text-slate-700 mb-1.5"
-          >
-            Costo singolo pranzo (€)
-          </label>
-          <input
-            type="number"
-            id="input-costo-pranzo"
-            inputmode="decimal"
-            min="0"
-            step="0.5"
-            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold outline-none"
-          />
-          <p class="text-[11px] text-slate-400 mt-1">
-            Moltiplicato per giorni in ufficio × 4 settimane.
-          </p>
-        </div>
-
-        <label
-          class="flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-200 cursor-pointer"
-        >
-          <div>
-            <p class="text-sm font-semibold text-slate-700">
-              Scala buoni pasto dal pranzo
-            </p>
-            <p class="text-[11px] text-slate-400">
-              Riduce la spesa cibo dei buoni pasto mensili
-            </p>
-          </div>
-          <input
-            type="checkbox"
-            id="check-scala-buoni"
-            class="w-5 h-5 accent-indigo-600 rounded"
-          />
-        </label>
-
-        <div
-          class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-sm"
-        >
-          <h2
-            class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2"
-          >
-            Bilancio di Massima
-          </h2>
-          <div class="flex justify-between">
-            <span class="text-slate-600">Netto mensile</span
-            ><span class="font-semibold text-slate-900" id="tb-netto">€ 0</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-600">Trasporto mensile</span
-            ><span class="font-semibold text-rose-600" id="tb-trasporto"
-              >- € 0</span
+      <section id="tab-tasca" class="tab-panel hidden px-5 md:px-8 pt-5 flex-1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Colonna Controlli -->
+          <div class="lg:col-span-7 space-y-5">
+            <div
+              class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 flex justify-between items-center"
             >
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-600">Pranzi stimati (4 sett.)</span
-            ><span class="font-semibold text-rose-600" id="tb-pranzo"
-              >- € 0</span
-            >
-          </div>
-          <hr class="border-slate-200 my-1" />
-          <div class="flex justify-between text-base">
-            <span class="font-bold text-slate-800">Ti resta in tasca</span>
-            <span class="font-extrabold" id="tb-resto">€ 0</span>
-          </div>
-        </div>
+              <div>
+                <p class="text-xs font-semibold text-indigo-700">
+                  Stipendio netto stimato
+                </p>
+                <p class="text-[11px] text-indigo-500">
+                  Dalla scheda Stipendio (buoni pasto esclusi dal cash)
+                </p>
+              </div>
+              <p
+                class="text-xl font-extrabold text-indigo-900"
+                id="tasca-netto-ref"
+              >
+                € 0
+              </p>
+            </div>
 
-        <p class="text-[11px] text-center text-slate-400 px-2 leading-relaxed">
-          Stima indicativa su 4 settimane/mese per orientarsi rapidamente. Non
-          include affitto, bollette o consulenza fiscale.
-        </p>
+            <div>
+              <label
+                for="input-costo-pranzo"
+                class="block text-sm font-semibold text-slate-700 mb-1.5"
+              >
+                Costo singolo pranzo (€)
+              </label>
+              <input
+                type="number"
+                id="input-costo-pranzo"
+                inputmode="decimal"
+                min="0"
+                step="0.5"
+                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold outline-none"
+              />
+              <p class="text-[11px] text-slate-400 mt-1">
+                Moltiplicato per giorni in ufficio × 4 settimane.
+              </p>
+            </div>
+
+            <label
+              class="flex items-center justify-between p-3.5 bg-slate-50 rounded-2xl border border-slate-200 cursor-pointer"
+            >
+              <div>
+                <p class="text-sm font-semibold text-slate-700">
+                  Scala buoni pasto dal pranzo
+                </p>
+                <p class="text-[11px] text-slate-400">
+                  Riduce la spesa cibo dei buoni pasto mensili
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                id="check-scala-buoni"
+                class="w-5 h-5 accent-indigo-600 rounded"
+              />
+            </label>
+          </div>
+
+          <!-- Colonna Riepilogo -->
+          <aside class="lg:col-span-5 lg:sticky lg:top-44 space-y-4">
+            <div
+              class="bg-slate-50 border border-slate-200 rounded-2xl p-4 md:p-5 space-y-2.5 text-sm"
+            >
+              <h2
+                class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2"
+              >
+                Bilancio di Massima
+              </h2>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Netto mensile</span
+                ><span class="font-semibold text-slate-900" id="tb-netto"
+                  >€ 0</span
+                >
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Trasporto mensile</span
+                ><span class="font-semibold text-rose-600" id="tb-trasporto"
+                  >- € 0</span
+                >
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Pranzi stimati (4 sett.)</span
+                ><span class="font-semibold text-rose-600" id="tb-pranzo"
+                  >- € 0</span
+                >
+              </div>
+              <hr class="border-slate-200 my-1" />
+              <div class="flex justify-between text-base">
+                <span class="font-bold text-slate-800">Ti resta in tasca</span>
+                <span class="font-extrabold" id="tb-resto">€ 0</span>
+              </div>
+            </div>
+
+            <p
+              class="text-[11px] text-center text-slate-400 px-2 leading-relaxed"
+            >
+              Stima indicativa su 4 settimane/mese per orientarsi rapidamente.
+              Non include affitto, bollette o consulenza fiscale.
+            </p>
+          </aside>
+        </div>
       </section>
 
       <!-- FOOTER -->
       <footer
-        class="mt-8 px-5 pt-4 pb-6 border-t border-slate-200 text-center text-xs text-slate-400 space-y-1"
+        class="mt-8 px-5 md:px-8 pt-4 pb-2 border-t border-slate-200 text-center text-xs text-slate-400 space-y-1"
       >
         <p>
           Made with passion by
@@ -907,6 +963,7 @@
         <p>&copy; <span id="footer-year"></span> · Tutti i diritti riservati</p>
       </footer>
     </main>
+
     <script>
       /* ==========================================================================
        CONFIGURAZIONE CENTRALIZZATA (Modifica qui per gli anni futuri)
@@ -941,7 +998,7 @@
           kmAndata: 20,
           prezzoLitro: 1.8,
           prezzoKwh: 0.25,
-          efficienza: 18, // km/l o km/kWh (aggiornato da auto/carburante se non sovrascritto)
+          efficienza: 18,
           efficienzaCustom: false,
           mezziMode: "biglietto", // 'biglietto' | 'abbonamento'
           costoBiglietto: 2.2,
@@ -980,20 +1037,17 @@
           sportiva: { benzina: 9, gasolio: 12, ibrido: 13, ev: 4.5 },
         },
 
-        // Opzioni del selettore efficienza per tipo alimentazione
         efficienzaOptions: {
           termico: [8, 9, 10, 12, 13, 14, 16, 18, 20, 22, 24, 26],
           ev: [4.0, 4.5, 5.0, 5.8, 6.2, 6.8, 7.5],
         },
 
-        // INPS
         inpsRates: {
           indeterminato: 0.0919,
           determinato: 0.0919,
           apprendistato: 0.0584,
         },
 
-        // IRPEF
         irpefBrackets: [
           { max: 28000, rate: 0.23 },
           { max: 50000, rate: 0.35 },
@@ -1239,7 +1293,6 @@
 
         const restoInTasca = st.nettoMensileCash - tr.costo - pranzoEffettivo;
 
-        // Header dinamico per scheda
         const badge = document.getElementById("badge-aliquota");
         const heroMain = document.getElementById("out-hero-main");
         const heroSub = document.getElementById("out-hero-sub");
@@ -1293,7 +1346,6 @@
           barRight.style.width = `${100 - ratio}%`;
         }
 
-        // Sottotitolo conversione Stipendio
         const subImporto = document.getElementById("sub-importo");
         if (state.inputMode === "mensile") {
           subImporto.textContent = `Equivale a ${euroFmt.format(st.ral)} di RAL`;
@@ -1303,7 +1355,6 @@
           subImporto.textContent = `Stima ${euroFmt.format(st.ral)} RAL (${state.giorniSettimana}gg × ${state.oreGiorno}h)`;
         }
 
-        // Dettaglio annuale Stipendio
         document.getElementById("det-ral").textContent = euroFmt.format(st.ral);
         document.getElementById("det-inps").textContent =
           `- ${euroFmt.format(st.inps)}`;
@@ -1320,7 +1371,6 @@
           st.nettoAnnualeTotale,
         );
 
-        // Dettaglio Tragitto
         document.getElementById("tr-giorni-mese").textContent = tr.giorniMese;
         document.getElementById("tr-km-mese").textContent =
           `${tr.kmMese.toFixed(0)} km`;
@@ -1329,7 +1379,6 @@
           tr.costo,
         );
 
-        // Dettaglio In tasca
         document.getElementById("tasca-netto-ref").textContent = euroFmt.format(
           st.nettoMensileCash,
         );
@@ -1360,8 +1409,8 @@
         document.querySelectorAll(".btn-tab").forEach((btn) => {
           const active = btn.dataset.tab === state.activeTab;
           btn.className = active
-            ? "btn-tab py-3 flex flex-col items-center gap-0.5 text-xs font-bold text-indigo-600 border-b-2 border-indigo-600"
-            : "btn-tab py-3 flex flex-col items-center gap-0.5 text-xs font-semibold text-slate-500";
+            ? "btn-tab py-3.5 flex flex-col items-center gap-0.5 text-xs md:text-sm font-bold text-indigo-600 border-b-2 border-indigo-600"
+            : "btn-tab py-3.5 flex flex-col items-center gap-0.5 text-xs md:text-sm font-semibold text-slate-500";
         });
       }
 
@@ -1522,15 +1571,45 @@
         popolaEfficienzaSelect(false);
       }
 
-      function init() {
-        caricaStato();
-        bindAllControls();
+      function initPWA() {
+        // Registrazione Service Worker
+        if ("serviceWorker" in navigator) {
+          window.addEventListener("load", () => {
+            navigator.serviceWorker.register("./sw.js").catch(() => {});
+          });
+        }
 
-        // Aggiorna anno footer
+        // Bottone Installa App (beforeinstallprompt)
+        let deferredPrompt = null;
+        const btnInstall = document.getElementById("btn-install-pwa");
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          btnInstall.classList.remove("hidden");
+        });
+
+        btnInstall.addEventListener("click", async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          btnInstall.classList.add("hidden");
+        });
+
+        window.addEventListener("appinstalled", () => {
+          deferredPrompt = null;
+          btnInstall.classList.add("hidden");
+        });
+      }
+
+      function init() {
         document.getElementById("footer-year").textContent =
           new Date().getFullYear();
 
-        // Navigazione schede
+        caricaStato();
+        bindAllControls();
+
         document.querySelectorAll(".btn-tab").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.activeTab = btn.dataset.tab;
@@ -1539,7 +1618,6 @@
           });
         });
 
-        // Reset localStorage
         document.getElementById("btn-reset").addEventListener("click", () => {
           try {
             localStorage.removeItem(STORAGE_KEY);
@@ -1549,7 +1627,6 @@
           ricalcolaTutto();
         });
 
-        // Parametri comuni
         document
           .getElementById("giorni-sett-minus")
           .addEventListener("click", () => {
@@ -1594,7 +1671,6 @@
             ricalcolaTutto();
           });
 
-        // Modalità Stipendio
         document.querySelectorAll(".btn-mode").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.inputMode = btn.dataset.mode;
@@ -1715,7 +1791,6 @@
               .classList.toggle("rotate-180");
           });
 
-        // Tragitto
         document.querySelectorAll(".btn-trasporto").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.trasportoMode = btn.dataset.trasporto;
@@ -1797,7 +1872,6 @@
             ricalcolaTutto();
           });
 
-        // In tasca
         document
           .getElementById("input-costo-pranzo")
           .addEventListener("input", (e) => {
@@ -1812,6 +1886,7 @@
           });
 
         ricalcolaTutto();
+        initPWA();
       }
 
       document.addEventListener("DOMContentLoaded", init);

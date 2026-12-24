@@ -5,7 +5,7 @@ Mini-app web **mobile-first** in un singolo file `index.html` per stimare in tem
 Progettata per chi vuole avere una prima idea chiara e immediata senza dover fare calcoli a mente.
 
 ## Demo Live
-- **GitHub Pages:** `https://TUO-USERNAME.github.io/calcolatore-stipendio-netto/`
+- **GitHub Pages:** `https://servizi4stars.github.io/calcolatore-stipendio-netto/`
 
 ## Funzionalità principali
 
@@ -48,4 +48,4 @@ Non serve alcun server o processo di build: clona o scarica il repository e apri
 Questa applicazione fornisce una **stima indicativa** basata sulle aliquote standard italiane e su assunzioni semplificate (es. 4 settimane/mese per tragitto e pranzi). Non costituisce consulenza fiscale, legale o finanziaria.
 
 ## Autore
-Made with passion by **Il Tuo Nome**
+Made with passion by **Malkit**

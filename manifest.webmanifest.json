@@ -1,0 +1,19 @@
+{
+  "name": "Stipendio, Tragitto e Tasca",
+  "short_name": "Netto & Tasca",
+  "description": "Calcolo netto da RAL, lordo mensile o costo orario, tragitto e bilancio in tasca.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#4f46e5",
+  "lang": "it-IT",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%234f46e5'/%3E%3Ctext x='96' y='118' font-size='78' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E%E2%82%AC%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
